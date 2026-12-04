@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Casa De Soleil Portal</title>
+  <link rel="icon" type="image/png" href="assets/casa-de-soleil-logo.png">
+
+  <!-- Fonts from the Figma design: Plus Jakarta Sans (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================= Top Navigation Header ================= -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand" aria-label="Casa De Soleil home">
+        <img class="brand__logo" src="assets/casa-de-soleil-logo.png" alt="Casa De Soleil Child Development Center logo" width="48" height="48">
+        <div>
+          <p class="brand__name">Casa De Soleil</p>
+          <p class="brand__tagline">Online Login Portal</p>
+        </div>
+      </a>
+
+      <a href="home.html" class="header-link">
+        <img src="assets/icons/icon-arrow-left.svg" alt="" width="8.28516" height="3.28125">
+        <span>Return to Main Website</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ================= Main: photo background + centered card ================= -->
+  <main class="auth-hero">
+    <section class="card auth-card" aria-labelledby="login_heading">
+
+      <!-- Card header: emblem, title, subtitle -->
+      <div class="auth-card__header">
+        <img class="auth-card__logo" src="assets/casa-de-soleil-logo.png" alt="" width="90" height="90">
+        <h1 id="login_heading" class="auth-card__title">Casa De Soleil Portal Access</h1>
+        <p class="auth-card__subtitle">Welcome back! Please sign in to your account.</p>
+      </div>
+
+      <!-- Login form
+           BACKEND NOTE: field names are email, password, remember_me.
+           "novalidate" turns off browser pop-ups so validators.js handles it. -->
+      <div class="auth-card__form-section">
+        <form id="login_form" name="login_form" class="form" action="api/login.php" method="post" novalidate>
+
+          <!-- Form-level message (success / server error) -->
+          <div id="login_alert" class="form-alert" role="alert" hidden></div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <img class="input-wrap__icon" src="assets/icons/icon-mail.svg" alt="" width="20" height="20">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input form-input--icon-left"
+                placeholder="Email Address"
+                autocomplete="off"
+                value=""
+                required
+                aria-describedby="email_error">
+            </div>
+            <p id="email_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="password" class="form-label">Password <span class="required" aria-hidden="true">*</span></label>
+              <a href="forgot-password.html" class="link">Forgot Password?</a>
+            </div>
+            <div class="input-wrap">
+              <img class="input-wrap__icon" src="assets/icons/icon-lock.svg" alt="" width="20" height="20">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-input form-input--icon-left form-input--icon-right form-input--password"
+                placeholder="Password"
+                autocomplete="new-password"
+                value=""
+                required
+                minlength="8"
+                aria-describedby="password_error">
+              <button type="button" id="toggle_password" class="input-wrap__action" aria-label="Show password" aria-pressed="false">
+                <img src="assets/icons/icon-eye.svg" alt="" width="20" height="20">
+              </button>
+            </div>
+            <p id="password_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Remember me -->
+          <label class="checkbox" for="remember_me">
+            <input type="checkbox" id="remember_me" name="remember_me" value="1" class="checkbox__input" checked>
+            Remember me
+          </label>
+
+          <!-- Submit -->
+          <button type="submit" id="login_submit" class="btn btn--primary btn--block">Sign In</button>
+
+          <!-- Enrollment prompt: divider + centered call-to-action under Sign In -->
+          <p class="auth-card__enroll">
+            Applying for your child?
+            <a href="enroll.html" class="auth-card__enroll-link">Enroll Now</a>
+          </p>
+        </form>
+
+        <!-- Demo Registrar Hint -->
+        <p class="demo-hint" id="demo_credentials_hint">
+          <img src="assets/icons/icon-dash-shield.svg" alt="" width="10.667" height="13.333">
+          <span>Demo Registrar: <code>Admin@casadesoleil.edu.ph</code> / <code>Admin1234</code></span>
+        </p>
+      </div>
+
+      <!-- Philippine Data Privacy notice -->
+      <div class="card__notice">
+        <img src="assets/icons/icon-shield.svg" alt="" width="16" height="16">
+        <span>Compliant with Republic Act No. 10173 (Philippine Data Privacy Act of 2012)</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>&copy; 2026&ndash;2027 Casa De Soleil Child Development Center. All rights reserved. &bull; Compliant with Data Privacy Act of 2012 (Republic Act No. 10173)</p>
+      <nav class="site-footer__links" aria-label="Legal">
+        <a href="about.html#privacy">Privacy Policy</a>
+        <a href="about.html#terms">Terms of Service</a>
+        <a href="contact.html">Contact Admissions</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ES6 module: auth.js imports its rules from validators.js -->
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

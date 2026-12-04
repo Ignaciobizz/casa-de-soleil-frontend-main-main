@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Dashboard | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <!-- Fonts from the Figma design: Plus Jakarta Sans (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="dashboard">
+
+  <!-- Top bar, sidebar and footer are drawn by js/portalShell.js -->
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <!-- ================= Main column ================= -->
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="dash_greeting">
+
+          <!-- 1. Header / Welcome Area -->
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Academic Year 2026–2027</p>
+              <h1 class="dash-title" id="dash_greeting">Welcome, <span data-field="guardian_name">Mrs. Dela Cruz</span>!</h1>
+              <p class="dash-subtitle" data-observer="subtitle">Here is your child's official enrollment summary for Academic Year 2026–2027.</p>
+            </div>
+
+            <div class="dash-header__actions">
+              <span class="portal-pill">
+                <img src="assets/icons/icon-dash-shield.svg" alt="" width="10.667" height="13.333">
+                Admissions Portal Active
+              </span>
+              <!-- Text switches to "Continue Draft" when DraftSessionManager has an unsaved draft -->
+              <a href="enroll.html" id="enrollment_cta" class="btn btn--wizard btn--primary btn--compact">Start New Enrollment</a>
+            </div>
+          </div>
+
+          <!-- Status alert banner — filled by StatusAlertObserver (hidden when verified) -->
+          <div class="status-alert" data-observer="alert" role="status" aria-live="polite" hidden>
+            <span class="status-alert__icon" data-alert="icon" aria-hidden="true">!</span>
+            <div class="status-alert__body">
+              <p class="status-alert__title" data-alert="title"></p>
+              <p class="status-alert__text" data-alert="text"></p>
+            </div>
+            <a class="status-alert__action" data-alert="action" href="documents.html#resubmit" hidden>Re-upload Documents</a>
+          </div>
+
+          <!-- 2. Student Record Card -->
+          <div class="student-card">
+            <div class="student-card__main">
+              <span class="student-avatar">
+                <img src="assets/icons/icon-dash-avatar.svg" alt="" width="22.667" height="22.667">
+              </span>
+              <div>
+                <div class="student-card__name-row">
+                  <h2 class="student-card__name" data-field="student_name">Juan Dela Cruz Jr.</h2>
+                  <span class="cohort-chip">
+                    <img src="assets/icons/icon-dash-cohort.svg" alt="" width="11.667" height="9.333">
+                    <span data-field="cohort">Nursery (Morning Cohort)</span>
+                  </span>
+                </div>
+                <div class="student-card__meta">
+                  <span class="ref-pill">
+                    <span class="ref-pill__label">Ref:</span>
+                    <span class="ref-pill__value" data-field="application_reference">CDS-2026-8942-REG</span>
+                    <button type="button" class="ref-pill__copy" id="copy_reference" aria-label="Copy reference number">
+                      <img src="assets/icons/icon-dash-copy.svg" alt="" width="11.333" height="13.333">
+                    </button>
+                  </span>
+                  <span class="bullet" aria-hidden="true">•</span>
+                  <span data-field="classroom">Classroom St. Nicholas (Room 102)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Big status badge — swapped by StudentBadgeObserver -->
+            <span class="enroll-badge enroll-badge--verified" data-observer="badge">
+              <img src="assets/icons/icon-dash-enrolled.svg" alt="" width="16.275" height="16.275" data-badge="icon">
+              <span data-badge="label">Officially Enrolled</span>
+            </span>
+          </div>
+
+          <!-- 3. Three Metric Boxes -->
+          <div class="metric-grid">
+            <article class="metric-box" data-observer="metric_documents">
+              <div class="metric-box__head">
+                <p class="metric-box__label"><img src="assets/icons/icon-dash-documents.svg" alt="" width="15" height="13.5">Documents</p>
+                <span class="metric-pill" data-metric="pill">
+                  <img src="assets/icons/icon-dash-check.svg" alt="" width="9.508" height="7.015">
+                  <span data-metric="pill_label">Complete</span>
+                </span>
+              </div>
+              <p class="metric-box__value" data-metric="value">3/3 Verified</p>
+            </article>
+
+            <article class="metric-box">
+              <div class="metric-box__head">
+                <p class="metric-box__label"><img src="assets/icons/icon-dash-tuition.svg" alt="" width="16.5" height="12">Tuition</p>
+                <span class="metric-pill" id="tuition_pill">
+                  <span aria-hidden="true">◷</span>
+                  <span data-field="tuition_pill">Active</span>
+                </span>
+              </div>
+              <p class="metric-box__value">Payment Plan: <span data-field="payment_plan">Installment</span></p>
+            </article>
+
+            <article class="metric-box" data-observer="metric_lrn">
+              <div class="metric-box__head">
+                <p class="metric-box__label"><img src="assets/icons/icon-dash-lrn.svg" alt="" width="15" height="12">DepEd LRN</p>
+                <span class="metric-pill" data-metric="pill">
+                  <img src="assets/icons/icon-dash-valid.svg" alt="" width="11.667" height="11.667">
+                  <span data-metric="pill_label">Valid</span>
+                </span>
+              </div>
+              <p class="metric-box__value" data-field="lrn">109283746512</p>
+            </article>
+          </div>
+
+          <!-- Payment summary — read from DraftSessionManager.getPaymentRecord() -->
+          <div>
+            <dl class="pay-strip">
+              <div class="pay-strip__item"><dt>Payment Method</dt><dd data-field="payment_method">—</dd></div>
+              <div class="pay-strip__item"><dt>Payment Status</dt><dd data-field="payment_status">—</dd></div>
+              <div class="pay-strip__item"><dt>Remaining Balance</dt><dd data-field="remaining_balance">—</dd></div>
+              <div class="pay-strip__item"><dt>Payment Reference</dt><dd data-field="reference_number">—</dd></div>
+            </dl>
+            <p class="pay-strip__note" data-field="payment_note" hidden></p>
+          </div>
+
+          <!-- 4. Bottom Advisories Section -->
+          <section aria-labelledby="advisories_heading">
+            <h2 class="section-heading" id="advisories_heading"><span class="dot dot--lg" aria-hidden="true"></span>Recent School Advisories &amp; Events</h2>
+            <ul class="event-grid">
+              <li class="event-card">
+                <div class="date-tile" aria-hidden="true">
+                  <span class="date-tile__month">Aug</span>
+                  <span class="date-tile__day">14</span>
+                </div>
+                <div class="event-card__body">
+                  <span class="event-tag">Mandatory Assembly</span>
+                  <h3 class="event-card__title">Parent-Teacher Orientation</h3>
+                  <p class="event-card__when">
+                    <img src="assets/icons/icon-dash-clock.svg" alt="" width="13.333" height="13.333">
+                    <time datetime="2026-08-14T09:00">August 14, 2026 | 9:00 AM | Main Campus</time>
+                  </p>
+                </div>
+              </li>
+              <li class="event-card">
+                <div class="date-tile" aria-hidden="true">
+                  <span class="date-tile__month">Aug</span>
+                  <span class="date-tile__day">18</span>
+                </div>
+                <div class="event-card__body">
+                  <span class="event-tag event-tag--teal">Materials Claim</span>
+                  <h3 class="event-card__title">Learning Kit &amp; Uniform Distribution</h3>
+                  <p class="event-card__when">
+                    <img src="assets/icons/icon-dash-clock.svg" alt="" width="13.333" height="13.333">
+                    <time datetime="2026-08-18T08:00">August 18, 2026 | 8:00 AM | Registrar Desk</time>
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <!-- ================= Demo State switcher (capstone defense only) =================
+       OBSERVER PATTERN: changing a radio calls DashboardState.setStatus(), which
+       notifies every widget above. Tip: dashboard.html?state=resubmit preselects. -->
+  <form class="demo-switcher" id="demo_state_form" name="demo_state_form" aria-label="Demo state switcher">
+    <fieldset class="demo-switcher__fieldset">
+      <legend class="demo-switcher__legend"><span class="dot" aria-hidden="true"></span>Demo State</legend>
+      <div class="demo-switcher__options">
+        <label class="demo-switcher__option" for="demo_state_pending">
+          <input type="radio" id="demo_state_pending" name="demo_state" value="pending_review">
+          <span>Pending Review</span>
+        </label>
+        <label class="demo-switcher__option" for="demo_state_resubmit">
+          <input type="radio" id="demo_state_resubmit" name="demo_state" value="resubmit_requirement">
+          <span>Resubmit Requirement</span>
+        </label>
+        <label class="demo-switcher__option" for="demo_state_verified">
+          <input type="radio" id="demo_state_verified" name="demo_state" value="verified">
+          <span>Verified Account</span>
+        </label>
+      </div>
+    </fieldset>
+  </form>
+
+  <!-- ES6 module: imports DraftSessionManager (Singleton) + the shared Subject -->
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/parentDashboard.js"></script>
+</body>
+</html>

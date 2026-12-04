@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQs | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="faqs">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Help Center</p>
+              <h1 class="dash-title" id="page_title">Enrollment &amp; Portal FAQs</h1>
+              <p class="dash-subtitle">Quick answers about requirements, tuition and using this portal.</p>
+            </div>
+          </div>
+
+          <form class="filter-bar filter-bar--compact" id="faq_search_form" name="faq_search_form" action="faqs.html" method="get" role="search">
+            <div class="field">
+              <label class="field__label" for="faq_search">Search the FAQs</label>
+              <div class="search-wrap">
+                <img class="search-wrap__icon" src="assets/icons/icon-search.svg" alt="" width="14" height="14">
+                <input class="field-input" type="search" id="faq_search" name="faq_search" placeholder="e.g. LRN, refund, password" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="faq_topic">Topic</label>
+              <div class="select-wrap">
+                <select class="field-input" id="faq_topic" name="faq_topic">
+                  <option value="all">All topics</option>
+                  <option value="enrollment">Enrollment</option>
+                  <option value="documents">Documents</option>
+                  <option value="fees">Tuition &amp; Fees</option>
+                  <option value="portal">Portal &amp; Account</option>
+                </select>
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+            </div>
+            <button type="reset" class="btn btn--wizard btn--soft filter-bar__reset">Clear</button>
+          </form>
+
+          <p class="record-count" data-render="count" aria-live="polite"></p>
+
+          <!-- Native <details> accordion: works even without JavaScript -->
+          <section class="page-section" data-topic="enrollment" aria-labelledby="faq_enrollment">
+            <h2 class="section-heading" id="faq_enrollment"><span class="dot dot--lg" aria-hidden="true"></span>Enrollment</h2>
+            <div class="faq-group">
+              <details class="faq-item"><summary>Which grade levels does Casa De Soleil accept?</summary>
+                <div class="faq-item__answer">We accept Nursery (3 years old by August 31), Kinder 1 (4 years old) and Kinder 2 (5 years old) for SY 2026–2027.</div></details>
+              <details class="faq-item"><summary>Can I save my application and finish it later?</summary>
+                <div class="faq-item__answer">Yes. The form auto-saves on this device. Use the <a href="dashboard.html">Continue Draft</a> button on your dashboard to pick up where you left off. Uploaded files must be re-attached.</div></details>
+              <details class="faq-item"><summary>How long does verification take?</summary>
+                <div class="faq-item__answer">Usually 1–3 school days after your documents and reservation payment are received. Track every step on the <a href="status.html">Application Status</a> page.</div></details>
+            </div>
+          </section>
+
+          <section class="page-section" data-topic="documents" aria-labelledby="faq_documents">
+            <h2 class="section-heading" id="faq_documents"><span class="dot dot--lg" aria-hidden="true"></span>Documents</h2>
+            <div class="faq-group">
+              <details class="faq-item"><summary>What documents are required?</summary>
+                <div class="faq-item__answer">PSA Birth Certificate, a recent 2x2 ID photo and a Health Card / Medical Certificate. Form 137 is required only for transferees entering Kinder 2.</div></details>
+              <details class="faq-item"><summary>The Registrar asked me to resubmit a document. What do I do?</summary>
+                <div class="faq-item__answer">Open <a href="documents.html#resubmit">Document Records</a>, read the Registrar's note, choose the document and upload a clearer copy (PDF, JPG or PNG, up to 5 MB). Your application returns to review automatically.</div></details>
+              <details class="faq-item"><summary>My child has no DepEd LRN yet. Is that okay?</summary>
+                <div class="faq-item__answer">Yes. First-time learners receive an LRN from the Registrar's DepEd desk after verification. It will appear on your dashboard and profile.</div></details>
+            </div>
+          </section>
+
+          <section class="page-section" data-topic="fees" id="fees" aria-labelledby="faq_fees">
+            <h2 class="section-heading" id="faq_fees"><span class="dot dot--lg" aria-hidden="true"></span>Tuition &amp; Fees</h2>
+            <div class="faq-group">
+              <details class="faq-item"><summary>How much is the tuition for SY 2026–2027?</summary>
+                <div class="faq-item__answer">Fees follow the official S.Y. 2026–2027 Marilao Campus schedule: tuition plus ₱7,300.00 Misc./Other Fees. The total is ₱21,712.00 – ₱22,126.00 for Pre-School and ₱22,935.00 – ₱23,387.00 for Grade School, depending on your payment plan (Cash, Semi-Annual, Quarterly, Monthly or Easy-Payment). See the full table on the <a href="programs.html#fee_schedule">Programs page</a>.</div></details>
+              <details class="faq-item"><summary>Where can I see my balance and print my Order Slip?</summary>
+                <div class="faq-item__answer">Go to <a href="tuition.html">Tuition Balance</a>. Use "Print Order Slip" to print a statement you can present at the cashier.</div></details>
+              <details class="faq-item"><summary>What is the refund policy?</summary>
+                <div class="faq-item__answer">The minimum amount due upon enrollment is non-refundable but transferable to a sibling within the same school year. Tuition paid in advance is refundable minus 10% if you withdraw before the first day of classes.</div></details>
+            </div>
+          </section>
+
+          <section class="page-section" data-topic="portal" aria-labelledby="faq_portal">
+            <h2 class="section-heading" id="faq_portal"><span class="dot dot--lg" aria-hidden="true"></span>Portal &amp; Account</h2>
+            <div class="faq-group">
+              <details class="faq-item"><summary>How do I update my phone number or address?</summary>
+                <div class="faq-item__answer">Edit them anytime under <a href="profile.html">My Profile</a>. Student details (name, birth date) can only be corrected by the Registrar.</div></details>
+              <details class="faq-item"><summary>I forgot my password.</summary>
+                <div class="faq-item__answer">Use "Forgot Password?" on the login page. A reset link is sent to your registered e-mail address.</div></details>
+              <details class="faq-item"><summary>Who do I contact for other concerns?</summary>
+                <div class="faq-item__answer">Admissions Helpdesk: 0926 330 4823 • admissions@casadesoleil.edu.ph • Mon–Fri, 8:00 AM – 4:00 PM.</div></details>
+            </div>
+          </section>
+
+          <p class="empty-state" data-render="empty" hidden>No questions match your search. Try another keyword or contact the Admissions Helpdesk.</p>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/faqsPage.js"></script>
+</body>
+</html>

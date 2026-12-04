@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="profile">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Account</p>
+              <h1 class="dash-title" id="page_title">My Profile</h1>
+              <p class="dash-subtitle">Student details from your enrollment, and the contact information the school uses to reach you.</p>
+            </div>
+            <span class="portal-pill" data-field="last_saved">Not yet edited</span>
+          </div>
+
+          <!-- Student details (read-only — changes go through the Registrar) -->
+          <section class="section-card" aria-labelledby="student_heading">
+            <div class="section-card__header">
+              <h2 class="section-card__title" id="student_heading">
+                <img src="assets/icons/icon-section-student.svg" alt="" width="20" height="16">
+                Student Details
+              </h2>
+              <span class="section-card__tag">Read-only • contact the Registrar to correct</span>
+            </div>
+            <div class="section-card__body">
+              <dl class="summary-grid">
+                <div class="summary-item"><dt>Student Name</dt><dd data-field="student_name">—</dd></div>
+                <div class="summary-item"><dt>Grade &amp; Cohort</dt><dd data-field="cohort">—</dd></div>
+                <div class="summary-item"><dt>DepEd LRN</dt><dd data-field="lrn">—</dd></div>
+                <div class="summary-item"><dt>Application Reference</dt><dd data-field="application_reference">—</dd></div>
+                <div class="summary-item"><dt>Classroom</dt><dd data-field="classroom">—</dd></div>
+                <div class="summary-item"><dt>Portal Login</dt><dd data-field="login_email">—</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Editable guardian & emergency contacts
+               BACKEND NOTE: POST api/update-profile.php with the field names below -->
+          <section class="section-card" aria-labelledby="contact_heading">
+            <div class="section-card__header">
+              <h2 class="section-card__title" id="contact_heading">
+                <img src="assets/icons/icon-section-guardian.svg" alt="" width="20" height="16">
+                Guardian &amp; Emergency Contacts
+              </h2>
+              <span class="section-card__tag">Editable</span>
+            </div>
+
+            <form class="section-card__body" id="profile_form" name="profile_form" action="api/update-profile.php" method="post" novalidate>
+              <div id="profile_alert" class="form-alert" role="alert" hidden></div>
+
+              <div class="subsection">
+                <h3 class="subsection__title">Parent / Guardian</h3>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="field__label" for="guardian_full_name"><span>Full Name <span class="required" aria-hidden="true">*</span></span></label>
+                    <input class="field-input" type="text" id="guardian_full_name" name="guardian_full_name" autocomplete="name" aria-describedby="guardian_full_name_error">
+                    <p class="form-error" id="guardian_full_name_error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="contact_email"><span>Contact E-mail <span class="required" aria-hidden="true">*</span></span></label>
+                    <input class="field-input" type="email" id="contact_email" name="contact_email" autocomplete="email" aria-describedby="contact_email_error">
+                    <p class="form-error" id="contact_email_error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="mobile_number"><span>Mobile Number <span class="required" aria-hidden="true">*</span></span></label>
+                    <input class="field-input" type="tel" id="mobile_number" name="mobile_number" autocomplete="tel" placeholder="+63 917 123 4567" aria-describedby="mobile_number_error">
+                    <p class="form-error" id="mobile_number_error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="alternate_number">Alternate Number <span class="field__hint">(optional)</span></label>
+                    <input class="field-input" type="tel" id="alternate_number" name="alternate_number" placeholder="09XX XXX XXXX" aria-describedby="alternate_number_error">
+                    <p class="form-error" id="alternate_number_error" aria-live="polite"></p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="home_address"><span>Home Address <span class="required" aria-hidden="true">*</span></span></label>
+                  <textarea class="field-input" id="home_address" name="home_address" rows="2" autocomplete="street-address" placeholder="House No., Street, Barangay, City" aria-describedby="home_address_error"></textarea>
+                  <p class="form-error" id="home_address_error" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <hr class="divider">
+
+              <div class="subsection">
+                <h3 class="subsection__title">Emergency Contact</h3>
+                <div class="field-grid field-grid--3">
+                  <div class="field">
+                    <label class="field__label" for="emergency_contact_name"><span>Contact Name <span class="required" aria-hidden="true">*</span></span></label>
+                    <input class="field-input" type="text" id="emergency_contact_name" name="emergency_contact_name" aria-describedby="emergency_contact_name_error">
+                    <p class="form-error" id="emergency_contact_name_error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="emergency_contact_relationship"><span>Relationship <span class="required" aria-hidden="true">*</span></span></label>
+                    <div class="select-wrap">
+                      <select class="field-input" id="emergency_contact_relationship" name="emergency_contact_relationship" aria-describedby="emergency_contact_relationship_error">
+                        <option value="">Select…</option>
+                        <option value="mother">Mother</option>
+                        <option value="father">Father</option>
+                        <option value="grandparent">Grandparent</option>
+                        <option value="aunt_uncle">Aunt / Uncle</option>
+                        <option value="sibling">Sibling (18+)</option>
+                        <option value="other">Other Relative</option>
+                      </select>
+                      <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                    </div>
+                    <p class="form-error" id="emergency_contact_relationship_error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="emergency_contact_number"><span>Mobile Number <span class="required" aria-hidden="true">*</span></span></label>
+                    <input class="field-input" type="tel" id="emergency_contact_number" name="emergency_contact_number" placeholder="+63 917 123 4567" aria-describedby="emergency_contact_number_error">
+                    <p class="form-error" id="emergency_contact_number_error" aria-live="polite"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="page-actions">
+                <button type="reset" class="btn-text" id="profile_reset">Discard Changes</button>
+                <button type="submit" class="btn btn--maroon" id="profile_submit">Save Changes</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/profilePage.js"></script>
+</body>
+</html>

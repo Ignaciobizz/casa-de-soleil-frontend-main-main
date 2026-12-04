@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create a Parent Account | Casa De Soleil Portal</title>
+  <link rel="icon" type="image/png" href="assets/casa-de-soleil-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="home.html" class="brand" aria-label="Casa De Soleil home">
+        <img class="brand__logo" src="assets/casa-de-soleil-logo.png" alt="Casa De Soleil Child Development Center logo" width="48" height="48">
+        <div>
+          <p class="brand__name">Casa De Soleil</p>
+          <p class="brand__tagline">Parent Registration</p>
+        </div>
+      </a>
+
+      <a href="home.html" class="header-link">
+        <img src="assets/icons/icon-arrow-left.svg" alt="" width="8.28516" height="3.28125">
+        <span>Return to Main Website</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-hero auth-hero--compact">
+    <section class="card auth-card auth-card--wide" aria-labelledby="signup_heading">
+
+      <div class="auth-card__header">
+        <img class="auth-card__logo" src="assets/casa-de-soleil-logo.png" alt="" width="90" height="90">
+        <h1 id="signup_heading" class="auth-card__title">Create a Parent Account</h1>
+        <p class="auth-card__subtitle">Track your child's application, documents and tuition in one place.</p>
+      </div>
+
+      <div class="auth-card__form-section">
+
+        <form id="signup_form" name="signup_form" class="form" novalidate>
+
+          <div id="signup_alert" class="form-alert" role="alert" hidden></div>
+
+          <!-- First Name and Last Name -->
+          <div class="field-pair">
+
+            <div class="form-group">
+              <label for="guardian_first_name" class="form-label">
+                First Name <span class="required" aria-hidden="true">*</span>
+              </label>
+
+              <input
+                type="text"
+                id="guardian_first_name"
+                name="guardian_first_name"
+                class="form-input"
+                placeholder="Maria"
+                autocomplete="given-name"
+                aria-describedby="guardian_first_name_error"
+              >
+
+              <p id="guardian_first_name_error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="guardian_last_name" class="form-label">
+                Last Name <span class="required" aria-hidden="true">*</span>
+              </label>
+
+              <input
+                type="text"
+                id="guardian_last_name"
+                name="guardian_last_name"
+                class="form-input"
+                placeholder="Dela Cruz"
+                autocomplete="family-name"
+                aria-describedby="guardian_last_name_error"
+              >
+
+              <p id="guardian_last_name_error" class="form-error" aria-live="polite"></p>
+            </div>
+
+          </div>
+
+          <!-- Email Address -->
+          <div class="form-group">
+            <label for="signup_email" class="form-label">
+              Email Address <span class="required" aria-hidden="true">*</span>
+            </label>
+
+            <div class="input-wrap">
+              <img class="input-wrap__icon" src="assets/icons/icon-mail.svg" alt="" width="20" height="20">
+
+              <input
+                type="email"
+                id="signup_email"
+                name="signup_email"
+                class="form-input form-input--icon-left"
+                placeholder="you@example.com"
+                autocomplete="email"
+                aria-describedby="signup_email_error"
+              >
+            </div>
+
+            <p id="signup_email_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Mobile Number and Relationship -->
+          <div class="field-pair">
+
+            <div class="form-group">
+              <label for="mobile_number" class="form-label">
+                Mobile Number <span class="required" aria-hidden="true">*</span>
+              </label>
+
+              <input
+                type="tel"
+                id="mobile_number"
+                name="mobile_number"
+                class="form-input"
+                placeholder="0917 123 4567"
+                inputmode="tel"
+                autocomplete="tel"
+                aria-describedby="mobile_number_error"
+              >
+
+              <p id="mobile_number_error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="relationship_to_child" class="form-label">
+                Relationship to Child <span class="required" aria-hidden="true">*</span>
+              </label>
+
+              <div class="select-wrap">
+                <select
+                  id="relationship_to_child"
+                  name="relationship_to_child"
+                  class="form-input"
+                  aria-describedby="relationship_to_child_error"
+                >
+                  <option value="">Select…</option>
+                  <option value="mother">Mother</option>
+                  <option value="father">Father</option>
+                  <option value="legal_guardian">Legal Guardian</option>
+                  <option value="grandparent">Grandparent</option>
+                  <option value="other">Other Relative</option>
+                </select>
+
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+
+              <p id="relationship_to_child_error" class="form-error" aria-live="polite"></p>
+            </div>
+
+          </div>
+
+          <!-- Complete Address -->
+          <div class="form-group">
+            <label for="parent_address" class="form-label">
+              Complete Address <span class="required" aria-hidden="true">*</span>
+            </label>
+
+            <input
+              type="text"
+              id="parent_address"
+              name="parent_address"
+              class="form-input"
+              placeholder="House No., Street, Barangay, City"
+              autocomplete="street-address"
+              aria-describedby="parent_address_error"
+            >
+
+            <p id="parent_address_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="signup_password" class="form-label">
+              Password <span class="required" aria-hidden="true">*</span>
+            </label>
+
+            <div class="input-wrap">
+              <img class="input-wrap__icon" src="assets/icons/icon-lock.svg" alt="" width="20" height="20">
+
+              <input
+                type="password"
+                id="signup_password"
+                name="signup_password"
+                class="form-input form-input--icon-left form-input--icon-right"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                aria-describedby="signup_password_hint signup_password_error"
+              >
+
+              <button
+                type="button"
+                class="input-wrap__action"
+                data-toggle-for="signup_password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <img src="assets/icons/icon-eye.svg" alt="" width="20" height="20">
+              </button>
+            </div>
+
+            <div class="strength" data-level="0" data-strength-for="signup_password" aria-hidden="true">
+              <div class="strength__bar">
+                <div class="strength__fill"></div>
+              </div>
+              <span class="strength__label"></span>
+            </div>
+
+            <p id="signup_password_hint" class="form-hint">
+              Use 8+ characters with at least one letter and one number.
+            </p>
+
+            <p id="signup_password_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="confirm_password" class="form-label">
+              Confirm Password <span class="required" aria-hidden="true">*</span>
+            </label>
+
+            <div class="input-wrap">
+              <img class="input-wrap__icon" src="assets/icons/icon-lock.svg" alt="" width="20" height="20">
+
+              <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                class="form-input form-input--icon-left form-input--icon-right"
+                placeholder="Type the password again"
+                autocomplete="new-password"
+                aria-describedby="confirm_password_error"
+              >
+
+              <button
+                type="button"
+                class="input-wrap__action"
+                data-toggle-for="confirm_password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <img src="assets/icons/icon-eye.svg" alt="" width="20" height="20">
+              </button>
+            </div>
+
+            <p id="confirm_password_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Terms and Privacy Policy -->
+          <div class="form-group">
+            <label class="checkbox" for="accept_terms">
+              <input
+                type="checkbox"
+                id="accept_terms"
+                name="accept_terms"
+                value="1"
+                class="checkbox__input"
+                aria-describedby="accept_terms_error"
+              >
+
+              <span>
+                I agree to the
+                <a href="about.html#terms" class="link link--underline">Terms of Use</a>
+                and
+                <a href="about.html#privacy" class="link link--underline">Privacy Policy</a>
+                (RA 10173).
+              </span>
+            </label>
+
+            <p id="accept_terms_error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" id="signup_submit" class="btn btn--primary btn--block">
+            Create Account
+          </button>
+
+        </form>
+
+        <p class="auth-card__divider">
+          Already have an account?
+          <a href="index.html" class="link link--underline">Log In</a>
+        </p>
+
+      </div>
+
+      <div class="card__notice">
+        <img src="assets/icons/icon-shield.svg" alt="" width="16" height="16">
+        <span>Compliant with Republic Act No. 10173 (Philippine Data Privacy Act of 2012)</span>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">z
+    <div class="site-footer__inner">
+      <p>
+        &copy; 2026&ndash;2027 Casa De Soleil Child Development Center.
+        All rights reserved. &bull; Compliant with Data Privacy Act of 2012
+        (Republic Act No. 10173)
+      </p>
+
+      <nav class="site-footer__links" aria-label="Legal">
+        <a href="about.html#privacy">Privacy Policy</a>
+        <a href="about.html#terms">Terms of Service</a>
+        <a href="contact.html">Contact Admissions</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="js/signup.js"></script>
+
+</body>
+</html>

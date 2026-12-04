@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-required-role="admin">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Records | Casa De Soleil Registrar</title>
+
+  <!-- ROUTE GUARD: no "admin" session → index.html (runs before render) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="admin" data-page="records">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell portal-shell--admin">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Registrar navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content portal-content--admin" id="main_content">
+
+        <div>
+          <p class="admin-crumbs"><strong>Registrar Desk</strong><span aria-hidden="true">•</span><span>Application Records</span></p>
+          <h1 class="admin-title">Admissions Stage Tracking</h1>
+          <p class="admin-subtitle">Real-time enrollment status and stage monitoring for SY 2026–2027.</p>
+        </div>
+
+        <section class="records-shell" aria-label="Admissions stage tracking">
+          <div class="stage-tabs" role="tablist" aria-label="Admissions stage" data-observer="tabs"></div>
+          <div class="review-list" role="tabpanel" data-observer="cards"></div>
+          <span class="visually-hidden" data-render="total" aria-live="polite">0 applications</span>
+        </section>
+      </main>
+
+      <footer class="portal-footer portal-footer--admin" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/adminRecordsPage.js"></script>
+</body>
+</html>

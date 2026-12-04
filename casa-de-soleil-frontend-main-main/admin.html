@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="admin">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Records &amp; Verification | Casa De Soleil Registrar</title>
+
+  <!-- ROUTE GUARD: no "admin" session → index.html (runs before render) -->
+  <script src="js/routeGuard.js"></script>
+
+  <!-- Fonts from the Figma design: Plus Jakarta Sans (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="admin" data-page="applicants">
+
+  <!-- Top bar, sidebar and footer are drawn by js/portalShell.js -->
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell portal-shell--admin">
+
+    <aside class="sidebar" data-shell="sidebar" aria-label="Registrar navigation"></aside>
+
+    <!-- ================= Main column ================= -->
+    <div class="portal-main">
+      <main class="portal-content portal-content--admin" id="main_content">
+
+        <!-- Page title + subtitle -->
+        <div>
+          <p class="admin-crumbs"><strong>Registrar Desk</strong><span aria-hidden="true">•</span><span>Student Applicants</span></p>
+          <h1 class="admin-title">Student Records &amp; Verification Masterlist</h1>
+          <p class="admin-subtitle">DepEd Learner Reference Number matching and enrollment clearances for SY 2026–2027.</p>
+        </div>
+
+        <!-- Metric Summary Banner (4 stat modules) — filled by StatsObserver -->
+        <section class="stat-grid" aria-label="Enrollment statistics" data-observer="stats">
+          <article class="stat-card">
+            <div class="stat-card__head">
+              <p class="stat-card__label">Total Applicants</p>
+              <img src="assets/icons/icon-admin-users.svg" alt="" width="16.5" height="12">
+            </div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="total">0</span><span class="stat-card__unit" data-stat="total_unit">Records</span></p>
+            <p class="stat-card__note">Applied for SY 2026–2027</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__head">
+              <p class="stat-card__label">Pending Review</p>
+              <img src="assets/icons/icon-admin-pending.svg" alt="" width="14.25" height="15.75">
+            </div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="pending">0</span><span class="stat-card__unit">Items</span></p>
+            <p class="stat-card__note" data-stat="pending_note">No pending backlog</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__head">
+              <p class="stat-card__label">Verified Enrollees</p>
+              <span class="stat-chip"><img src="assets/icons/icon-admin-verified.svg" alt="" width="10" height="10">Verified</span>
+            </div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="verified">0</span><span class="stat-card__unit stat-card__unit--good" data-stat="verified_unit">0% DepEd Match</span></p>
+            <p class="stat-card__note">All documents validated &amp; cleared</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__head">
+              <p class="stat-card__label">Tuition Cleared</p>
+              <span class="stat-chip"><img src="assets/icons/icon-admin-cleared.svg" alt="" width="10" height="10">Cleared</span>
+            </div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="cleared">0</span><span class="stat-card__unit stat-card__unit--good">Full Settled</span></p>
+            <p class="stat-card__note">Payment Verified • OR Issued</p>
+          </article>
+        </section>
+
+        <!-- Main workspace: filters + applicant masterlist -->
+        <section class="workspace" aria-labelledby="masterlist_heading">
+          <div class="workspace__head">
+            <h2 class="workspace__title" id="masterlist_heading">
+              <img src="assets/icons/icon-admin-folder.svg" alt="" width="18.333" height="14.667">
+              Applicant Masterlist
+            </h2>
+            <span class="workspace__chip">DepEd SY 2026–2027</span>
+          </div>
+
+          <!-- Search / filter controls
+               BACKEND NOTE: GET params search_query, status_filter, grade_filter -->
+          <form class="filter-bar" id="masterlist_filter_form" name="masterlist_filter_form" action="api/applicants.php" method="get" role="search">
+            <div class="field">
+              <label class="field__label" for="search_query">Search Applicant</label>
+              <div class="search-wrap">
+                <img class="search-wrap__icon" src="assets/icons/icon-search.svg" alt="" width="14" height="14">
+                <input class="field-input" type="search" id="search_query" name="search_query" placeholder="Name, LRN or reference no." autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="status_filter">Verification Status</label>
+              <div class="select-wrap">
+                <select class="field-input" id="status_filter" name="status_filter">
+                  <option value="all">All statuses</option>
+                  <option value="pending_review">Pending Review</option>
+                  <option value="resubmit_requirement">Resubmission Requested</option>
+                  <option value="verified">Verified / Enrolled</option>
+                </select>
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="grade_filter">Grade Level</label>
+              <div class="select-wrap">
+                <select class="field-input" id="grade_filter" name="grade_filter">
+                  <option value="all">All grade levels</option>
+                  <option value="Nursery">Nursery</option>
+                  <option value="Kinder 1">Kinder 1</option>
+                  <option value="Kinder 2">Kinder 2</option>
+                  <option value="Grade School">Grade School</option>
+                </select>
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+            </div>
+
+            <button type="reset" class="btn btn--wizard btn--soft filter-bar__reset" id="filter_reset">Clear</button>
+          </form>
+
+          <p class="record-count" data-observer="record_count" aria-live="polite"></p>
+          <ul class="record-list" data-observer="masterlist"></ul>
+          <p class="empty-state" data-observer="empty_state" hidden>No applicants match your search. Try clearing the filters.</p>
+        </section>
+      </main>
+
+      <footer class="portal-footer portal-footer--admin" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <!-- ================= Row template (cloned by MasterlistObserver) ================= -->
+  <template id="record_row_template">
+    <li class="record-row">
+      <div class="record-row__main">
+        <span class="record-avatar"><img src="assets/icons/icon-admin-avatar.svg" alt="" width="16" height="16"></span>
+        <div>
+          <div class="record-row__name-row">
+            <h3 class="record-row__name" data-row="name"></h3>
+            <span class="applicant-badge" data-row="badge"></span>
+          </div>
+          <p class="record-row__meta">
+            <span>Grade: <strong data-row="grade"></strong> <span data-row="cohort"></span></span>
+            <span class="bullet" aria-hidden="true">•</span>
+            <span>DepEd LRN: <span class="lrn-chip" data-row="lrn"></span></span>
+            <span class="bullet" aria-hidden="true">•</span>
+            <span>Reference: <span class="record-row__ref" data-row="reference"></span></span>
+          </p>
+        </div>
+      </div>
+      <button type="button" class="btn-record" data-row="open">
+        View Full Record
+        <img src="assets/icons/icon-admin-arrow.svg" alt="" width="12" height="12">
+      </button>
+    </li>
+  </template>
+
+  <!-- ================= Full Student Record / Registrar Audit modal =================
+       Figma: "Registrar Audit Modal" (maroon banner, 2 info cards, footer actions) -->
+  <div class="modal" id="audit_modal" hidden>
+    <div class="modal__dialog record-dialog" role="dialog" aria-modal="true" aria-labelledby="audit_title">
+
+      <header class="record-dialog__header">
+        <div class="record-dialog__top">
+          <div class="record-dialog__heading">
+            <h2 class="record-dialog__title" id="audit_title" tabindex="-1" data-audit="name"></h2>
+            <span class="record-pill" data-audit="pill"></span>
+          </div>
+          <button type="button" class="record-dialog__close" data-audit="close" aria-label="Close full record">&times;</button>
+        </div>
+        <p class="record-dialog__sub" data-audit="subtitle"></p>
+      </header>
+
+      <div class="record-dialog__body">
+        <section class="record-card" aria-labelledby="rc_learner">
+          <h3 class="record-card__title" id="rc_learner">👤 Learner &amp; Parent Information</h3>
+          <dl class="record-grid">
+            <div><dt>Birthdate</dt><dd data-audit="birth_date"></dd></div>
+            <div><dt>Parent / Guardian</dt><dd data-audit="guardian"></dd></div>
+            <div><dt>Mobile</dt><dd data-audit="mobile"></dd></div>
+            <div><dt>Email</dt><dd data-audit="email"></dd></div>
+            <div class="record-grid__full"><dt>Residential Address</dt><dd data-audit="address"></dd></div>
+          </dl>
+        </section>
+
+        <div class="record-cols">
+          <section class="record-card" aria-labelledby="rc_docs">
+            <h3 class="record-card__title" id="rc_docs">📄 Documents &amp; DepEd LIS Verification</h3>
+            <dl class="record-list-dl">
+              <div><dt data-audit="doc_label">PSA Birth Certificate</dt><dd><span class="doc-pill" data-audit="psa"></span></dd></div>
+              <div><dt>DepEd LRN Status</dt><dd><span class="lrn-state" data-audit="lrn_status"></span></dd></div>
+            </dl>
+            <!-- Resubmission state only (RESUBMISSION REQUESTED) -->
+            <div class="record-notice" data-audit="notice" hidden>
+              <p class="record-notice__title">LATEST REGISTRAR AUDIT REMARKS</p>
+              <p class="record-notice__body" data-audit="notice_body"></p>
+              <p class="record-notice__meta" data-audit="notice_meta"></p>
+            </div>
+            <div class="record-card__foot">
+              <button type="button" class="record-link record-link--btn record-link--strong" data-audit="card_audit" hidden>Open Audit Desk →</button>
+              <a class="record-link" data-audit="deped_link" href="admin-deped.html">Manage or re-verify learner documents in DepEd Document Desk →</a>
+            </div>
+          </section>
+
+          <section class="record-card" aria-labelledby="rc_bill">
+            <h3 class="record-card__title" id="rc_bill">🧾 Billing &amp; Clearance Summary</h3>
+            <dl class="record-list-dl">
+              <div><dt>Tuition Assessment</dt><dd data-audit="tuition"></dd></div>
+              <div><dt>Payment / OR Status</dt><dd data-audit="payment"></dd></div>
+            </dl>
+            <button type="button" class="record-link record-link--btn" data-audit="view_slip" hidden>🧾 View Official Payment Slip →</button>
+            <p class="record-callout" data-audit="callout"></p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="record-dialog__footer">
+        <button type="button" class="btn-record-outline" data-audit="back">Close / Back to List</button>
+        <p class="record-dialog__notice" data-audit="lrn_notice" role="status" hidden></p>
+        <div class="record-dialog__actions">
+          <a class="btn-record-outline" data-audit="assign_lrn" href="admin-deped.html" hidden>Assign LRN in DepEd Desk →</a>
+          <button type="button" class="btn-record-outline" data-audit="cor_locked" disabled hidden>🔒 COR Locked</button>
+          <button type="button" class="btn-record-primary" data-audit="primary"></button>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <!-- ES6 module: imports the shared Subject + validators.js strategies -->
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/adminDashboard.js"></script>
+</body>
+</html>

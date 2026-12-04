@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Records | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="documents">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Admission Requirements</p>
+              <h1 class="dash-title" id="page_title">Document Records</h1>
+              <p class="dash-subtitle">Documents uploaded for <strong data-field="student_name">your child</strong> and their verification status.</p>
+            </div>
+            <span class="portal-pill" data-observer="doc_summary">— of 3 verified</span>
+          </div>
+
+          <!-- One card per requirement — badges set by DocumentStatusObserver -->
+          <div class="doc-grid">
+            <article class="doc-card" data-doc="psa">
+              <div class="doc-card__header">
+                <h2 class="doc-card__title"><img src="assets/icons/icon-doc-psa.svg" alt="" width="16" height="20">PSA Birth Certificate</h2>
+                <span class="status-badge" data-doc-badge></span>
+              </div>
+              <div class="doc-card__body">
+                <div class="file-chip"><span class="file-chip__name" data-doc-file>psa_birth_certificate.pdf</span><span class="file-chip__size" data-doc-size>1.2 MB</span></div>
+                <p class="doc-card__note" data-doc-note>SECPA copy issued by the Philippine Statistics Authority.</p>
+              </div>
+            </article>
+
+            <article class="doc-card" data-doc="photo">
+              <div class="doc-card__header">
+                <h2 class="doc-card__title"><img src="assets/icons/icon-doc-photo.svg" alt="" width="18" height="18">2x2 ID Photo</h2>
+                <span class="status-badge" data-doc-badge></span>
+              </div>
+              <div class="doc-card__body">
+                <div class="file-chip"><span class="file-chip__name" data-doc-file>2x2_id_photo.jpg</span><span class="file-chip__size" data-doc-size>640 KB</span></div>
+                <p class="doc-card__note" data-doc-note>Recent studio photo with white background and name tag.</p>
+              </div>
+            </article>
+
+            <article class="doc-card" data-doc="form137">
+              <div class="doc-card__header">
+                <h2 class="doc-card__title"><img src="assets/icons/icon-doc-form137.svg" alt="" width="21.5" height="16">Form 137 / Report Card</h2>
+                <span class="status-badge" data-doc-badge></span>
+              </div>
+              <div class="doc-card__body">
+                <div class="file-chip"><span class="file-chip__name" data-doc-file>Not uploaded</span><span class="file-chip__size" data-doc-size></span></div>
+                <p class="doc-card__note" data-doc-note>Required only for transferees entering Kinder 2 or higher.</p>
+              </div>
+            </article>
+
+            <article class="doc-card" data-doc="health">
+              <div class="doc-card__header">
+                <h2 class="doc-card__title"><img src="assets/icons/icon-doc-health.svg" alt="" width="16" height="20">Health Card / Medical Certificate</h2>
+                <span class="status-badge" data-doc-badge></span>
+              </div>
+              <div class="doc-card__body">
+                <div class="file-chip"><span class="file-chip__name" data-doc-file>medical_certificate.pdf</span><span class="file-chip__size" data-doc-size>890 KB</span></div>
+                <p class="doc-card__note" data-doc-note>Signed by a licensed physician, issued within the last 6 months.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Resubmission upload — visible ONLY when status is "Resubmit Requirement" -->
+          <section class="section-card" id="resubmit" data-observer="resubmit_section" aria-labelledby="resubmit_heading" hidden>
+            <div class="section-card__header">
+              <h2 class="section-card__title" id="resubmit_heading">
+                <img src="assets/icons/icon-upload.svg" alt="" width="25.667" height="18.667">
+                Resubmit a Requirement
+              </h2>
+              <span class="status-badge status-badge--missing">Action Required</span>
+            </div>
+
+            <!-- BACKEND NOTE: multipart POST with document_type, resubmission_file, parent_note -->
+            <form class="section-card__body" id="resubmission_form" name="resubmission_form" action="api/resubmit-document.php" method="post" enctype="multipart/form-data" novalidate>
+              <p class="notice notice--solid" data-resubmit="remarks">The Registrar asked you to re-upload a document.</p>
+
+              <div id="resubmission_alert" class="form-alert" role="alert" hidden></div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label class="field__label" for="document_type"><span>Document to Replace <span class="required" aria-hidden="true">*</span></span></label>
+                  <div class="select-wrap">
+                    <select class="field-input" id="document_type" name="document_type" required aria-describedby="document_type_error">
+                      <option value="">Select a document…</option>
+                      <option value="psa">PSA Birth Certificate</option>
+                      <option value="photo">2x2 ID Photo</option>
+                      <option value="form137">Form 137 / Report Card</option>
+                      <option value="health">Health Card / Medical Certificate</option>
+                    </select>
+                    <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                  </div>
+                  <p class="form-error" id="document_type_error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="resubmission_file"><span>New File <span class="required" aria-hidden="true">*</span></span><span class="field__hint">PDF, JPG or PNG • max 5 MB</span></label>
+                  <input class="field-input" type="file" id="resubmission_file" name="resubmission_file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required aria-describedby="resubmission_file_error">
+                  <p class="form-error" id="resubmission_file_error" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="parent_note">Note to the Registrar <span class="field__hint">(optional)</span></label>
+                <textarea class="field-input" id="parent_note" name="parent_note" rows="3" maxlength="300" placeholder="e.g. Attached is a clearer scan of the PSA certificate."></textarea>
+              </div>
+
+              <div class="page-actions">
+                <button type="submit" class="btn btn--maroon" id="resubmission_submit">Upload &amp; Send for Review</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/documentsPage.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact the Casa De Soleil admissions team: campus address, hotlines, office hours and online inquiry form.">
+  <title>Contact Us | Casa De Soleil Child Development Center</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="public-page" data-page="contact">
+
+  <header data-shell="public-nav"></header>
+
+  <main class="public-main" id="main_content">
+
+    <!-- ============ Intro ============ -->
+    <section class="page-hero" aria-labelledby="contact_heading">
+      <span class="eyebrow">Admissions Office</span>
+      <h1 class="pub-title" id="contact_heading">We Are Here to Guide Your Family's Journey</h1>
+      <p class="pub-lead">Questions about programs, documents or tuition? Send us a message or visit the campus — our admissions team is happy to help.</p>
+      <ul class="fact-pills">
+        <li><img src="assets/icons/icon-dash-clock.svg" alt="" width="13.333" height="13.333">Replies within <strong>1 working day</strong></li>
+        <li><img src="assets/icons/icon-home.svg" alt="" width="12" height="13.5">Guided campus tours</li>
+        <li><img src="assets/icons/icon-phone.svg" alt="" width="12" height="12">Call, SMS or Viber</li>
+      </ul>
+    </section>
+
+    <!-- ============ Info + Inquiry form ============ -->
+    <section class="pub-section" aria-label="Contact information and inquiry form">
+      <div class="pub-container contact-grid">
+
+        <!-- Admissions & Campus Information -->
+        <div>
+          <div class="pub-head pub-head--left">
+            <span class="eyebrow">Reach Us</span>
+            <h2 class="pub-title" id="campus_info_heading">Admissions &amp; Campus Information</h2>
+          </div>
+
+          <!-- Official contact details — keep in sync with SCHOOL in js/publicShell.js -->
+          <ul class="contact-list" aria-labelledby="campus_info_heading">
+            <li class="contact-item">
+              <span class="icon-tile icon-tile--sm"><img src="assets/icons/icon-pin-maroon.svg" alt="" width="12" height="15"></span>
+              <div>
+                <p class="contact-item__label">Main Campus Address</p>
+                <p class="contact-item__value">Blk 14 Lot 18 to 21, Estrella Homes, Sta. Rosa 2, Marilao, Bulacan</p>
+                <p class="contact-item__note">Drop-off gate opens at 7:30 AM</p>
+              </div>
+            </li>
+            <li class="contact-item">
+              <span class="icon-tile icon-tile--sm"><img src="assets/icons/icon-phone.svg" alt="" width="12" height="12"></span>
+              <div>
+                <p class="contact-item__label">Direct Hotline &amp; Viber</p>
+                <p class="contact-item__value"><a href="tel:+639263304823">0926 330 4823</a></p>
+                <p class="contact-item__note">Viber and SMS on the mobile number</p>
+              </div>
+            </li>
+            <li class="contact-item">
+              <span class="icon-tile icon-tile--sm"><img src="assets/icons/icon-mail.svg" alt="" width="16" height="16"></span>
+              <div>
+                <p class="contact-item__label">Official Admissions Email</p>
+                <p class="contact-item__value"><a href="mailto:admissions@casadesoleil.edu.ph">admissions@casadesoleil.edu.ph</a></p>
+              </div>
+            </li>
+            <li class="contact-item">
+              <span class="icon-tile icon-tile--sm"><img src="assets/icons/icon-calendar.svg" alt="" width="13.5" height="15"></span>
+              <div>
+                <p class="contact-item__label">Registrar Office Hours</p>
+                <p class="contact-item__value">Monday – Friday, 8:00 AM – 4:00 PM</p>
+                <p class="contact-item__note">Saturday campus tours by appointment</p>
+              </div>
+            </li>
+          </ul>
+
+          <!-- Campus map placeholder — BACKEND / CONTENT: replace with a Google Maps <iframe> embed -->
+          <div class="map-placeholder" role="img" aria-label="Map placeholder showing the Casa De Soleil main campus">
+            <span class="map-placeholder__pin"><img src="assets/icons/icon-sun-emblem.svg" alt="" width="16" height="16">Casa De Soleil Main Campus</span>
+            <a class="map-placeholder__link" href="https://www.google.com/maps/search/?api=1&amp;query=Estrella+Homes+Sta.+Rosa+2+Marilao+Bulacan" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+          </div>
+        </div>
+
+        <!-- Send an Admissions Inquiry -->
+        <div class="inquiry-card">
+          <h2 class="inquiry-card__title" id="inquiry_heading">Send an Admissions Inquiry</h2>
+          <p class="inquiry-card__lead">Fields marked <span class="required" aria-hidden="true">*</span> are required. We'll reply by your preferred contact method.</p>
+
+          <!-- BACKEND NOTE: POST api/inquiry.php
+               Fields: guardian_full_name, inquiry_email, contact_number, child_name,
+               grade_interest, inquiry_topic, inquiry_message, preferred_contact,
+               privacy_consent. Validated client-side by js/contactPage.js
+               (STRATEGY pattern via validators.js) — the server must validate again. -->
+          <form class="form" id="inquiry_form" name="inquiry_form" action="api/inquiry.php" method="POST" novalidate>
+            <div id="inquiry_alert" class="form-alert" role="alert" hidden></div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="guardian_full_name"><span>Parent / Guardian Full Name <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="guardian_full_name" name="guardian_full_name" autocomplete="name" placeholder="e.g. Maria Dela Cruz" aria-describedby="guardian_full_name_error">
+                <p class="form-error" id="guardian_full_name_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="inquiry_email"><span>Email Address <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="email" id="inquiry_email" name="inquiry_email" autocomplete="email" placeholder="you@example.com" aria-describedby="inquiry_email_error">
+                <p class="form-error" id="inquiry_email_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="contact_number"><span>Mobile Number <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="tel" id="contact_number" name="contact_number" autocomplete="tel" inputmode="tel" placeholder="0917 123 4567" aria-describedby="contact_number_error">
+                <p class="form-error" id="contact_number_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="child_name"><span>Child's Name</span><span class="field__hint">Optional</span></label>
+                <input class="field-input" type="text" id="child_name" name="child_name" placeholder="e.g. Juan Dela Cruz Jr." aria-describedby="child_name_error">
+                <p class="form-error" id="child_name_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="grade_interest"><span>Program of Interest <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <!-- Same option values as grade_level in enroll.html -->
+                  <select class="field-input" id="grade_interest" name="grade_interest" aria-describedby="grade_interest_error">
+                    <option value="">Select a program…</option>
+                    <option value="nursery">Nursery / Pre-K (Ages 2–3)</option>
+                    <option value="kindergarten_1">Kindergarten 1 (Age 4)</option>
+                    <option value="kindergarten_2">Kindergarten 2 (Age 5)</option>
+                    <option value="preparatory">Preparatory (Ages 5–6)</option>
+                    <option value="undecided">Not sure yet</option>
+                  </select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="grade_interest_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="inquiry_topic"><span>Inquiry Topic <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="inquiry_topic" name="inquiry_topic" aria-describedby="inquiry_topic_error">
+                    <option value="">Select a topic…</option>
+                    <option value="admissions">Admissions &amp; slots</option>
+                    <option value="campus_tour">Schedule a campus tour</option>
+                    <option value="tuition">Tuition &amp; payment plans</option>
+                    <option value="documents">Documents &amp; requirements</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="inquiry_topic_error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="inquiry_message"><span>Your Message <span class="required" aria-hidden="true">*</span></span><span class="field__hint" data-render="message_count">0 / 1000</span></label>
+              <textarea class="field-input" id="inquiry_message" name="inquiry_message" rows="5" maxlength="1000" placeholder="Tell us how we can help — e.g. preferred tour date, questions about the schedule…" aria-describedby="inquiry_message_error"></textarea>
+              <p class="form-error" id="inquiry_message_error" aria-live="polite"></p>
+            </div>
+
+            <fieldset class="field">
+              <legend class="field__label">Preferred Contact Method</legend>
+              <div class="radio-group">
+                <label class="radio-tile" for="preferred_contact_email"><input type="radio" id="preferred_contact_email" name="preferred_contact" value="email" checked>Email</label>
+                <label class="radio-tile" for="preferred_contact_phone"><input type="radio" id="preferred_contact_phone" name="preferred_contact" value="phone">Phone Call</label>
+                <label class="radio-tile" for="preferred_contact_sms"><input type="radio" id="preferred_contact_sms" name="preferred_contact" value="sms_viber">SMS / Viber</label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="checkbox" for="privacy_consent">
+                <input type="checkbox" id="privacy_consent" name="privacy_consent" value="1" class="checkbox__input" aria-describedby="privacy_consent_error">
+                I agree that Casa De Soleil may use these details to reply to my inquiry (RA 10173). <a class="link link--underline" href="about.html#privacy">Privacy Policy</a>
+              </label>
+              <p class="form-error" id="privacy_consent_error" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" id="inquiry_submit" class="btn btn--maroon btn--block btn--lg">Send Inquiry Message <img src="assets/icons/icon-arrow-right-white.svg" alt="" width="12" height="12"></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ accordion ============ -->
+    <section class="pub-section pub-section--tint" aria-labelledby="faq_heading">
+      <div class="pub-container">
+        <div class="pub-head">
+          <span class="eyebrow">Quick Answers</span>
+          <h2 class="pub-title" id="faq_heading">Frequently Asked Contact Questions</h2>
+        </div>
+
+        <!-- ExclusiveAccordion (js/contactPage.js) keeps one answer open per column -->
+        <div class="faq-grid" data-accordion>
+          <div class="faq-group">
+            <details class="faq-item">
+              <summary>Do I need an appointment to visit the campus?</summary>
+              <p class="faq-item__answer">Walk-ins are welcome during office hours, but booking a guided tour lets us prepare a teacher to show you the classrooms. Choose “Schedule a campus tour” in the form above.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How fast will the admissions team reply?</summary>
+              <p class="faq-item__answer">We answer inquiries within one working day, using the contact method you selected.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I submit documents by email instead?</summary>
+              <p class="faq-item__answer">Please upload them through the <a href="enroll.html">online enrollment form</a> so they are stored securely and linked to your application. Email attachments can't be verified by the Registrar.</p>
+            </details>
+          </div>
+          <div class="faq-group">
+            <details class="faq-item">
+              <summary>Can I still enroll after the term has started?</summary>
+              <p class="faq-item__answer">Mid-year enrollment depends on available slots in your child's level. Send an inquiry and we'll confirm availability.</p>
+            </details>
+            <details class="faq-item">
+              <summary>I forgot my Parent Portal password. What do I do?</summary>
+              <p class="faq-item__answer">Use <a href="forgot-password.html">Forgot Password</a> on the login page to receive a reset link by email.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Where do I check my child's application status?</summary>
+              <p class="faq-item__answer"><a href="index.html">Log in to the Parent Portal</a> — your dashboard shows document review, payment and enrollment status in real time.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="pub-section" aria-labelledby="cta_heading">
+      <div class="pub-container">
+        <div class="cta-banner">
+          <div>
+            <span class="eyebrow">Slots Are Limited</span>
+            <h2 class="cta-banner__title" id="cta_heading">Ready to Reserve Your Child's Slot?</h2>
+            <p class="cta-banner__text">Start the online enrollment today — it only takes about 15 minutes, and you can finish anytime.</p>
+          </div>
+          <div class="cta-banner__actions">
+            <a href="enroll.html" class="btn btn--amber btn--lg">Proceed to Online Enrollment</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-shell="public-footer"></footer>
+
+  <script type="module" src="js/publicShell.js"></script>
+  <script type="module" src="js/contactPage.js"></script>
+</body>
+</html>

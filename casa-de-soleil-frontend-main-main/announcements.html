@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Announcements | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="announcements">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>School Bulletin</p>
+              <h1 class="dash-title" id="page_title">School Advisories &amp; Events</h1>
+              <p class="dash-subtitle">Official announcements from the Principal's Office, Registrar and Finance Office.</p>
+            </div>
+          </div>
+
+          <!-- BACKEND NOTE: GET api/announcements.php?announcement_search=&announcement_category= -->
+          <form class="filter-bar filter-bar--compact" id="announcement_filter_form" name="announcement_filter_form" action="api/announcements.php" method="get" role="search">
+            <div class="field">
+              <label class="field__label" for="announcement_search">Search</label>
+              <div class="search-wrap">
+                <img class="search-wrap__icon" src="assets/icons/icon-search.svg" alt="" width="14" height="14">
+                <input class="field-input" type="search" id="announcement_search" name="announcement_search" placeholder="Title or keyword" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="announcement_category">Category</label>
+              <div class="select-wrap">
+                <select class="field-input" id="announcement_category" name="announcement_category">
+                  <option value="all">All categories</option>
+                  <option value="event">School Events</option>
+                  <option value="academic">Academic</option>
+                  <option value="enrollment">Enrollment</option>
+                  <option value="finance">Finance</option>
+                  <option value="health">Health &amp; Safety</option>
+                </select>
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+            </div>
+            <button type="reset" class="btn btn--wizard btn--soft filter-bar__reset">Clear</button>
+          </form>
+
+          <p class="record-count" data-render="count" aria-live="polite"></p>
+          <ul class="event-grid announcement-list" data-render="announcements"></ul>
+          <p class="empty-state" data-render="empty" hidden>No announcements match your search.</p>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/announcementsPage.js"></script>
+</body>
+</html>

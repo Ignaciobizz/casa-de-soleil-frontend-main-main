@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Status | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="status">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Admissions Tracker</p>
+              <h1 class="dash-title" id="page_title">Official Enrollment Status</h1>
+              <p class="dash-subtitle">Follow each step of your child's application. This page updates automatically when the Registrar reviews your documents.</p>
+            </div>
+            <span class="portal-pill" data-observer="last_updated">Last updated: —</span>
+          </div>
+
+          <!-- Student summary + live badge -->
+          <div class="student-card">
+            <div class="student-card__main">
+              <span class="student-avatar"><img src="assets/icons/icon-dash-avatar.svg" alt="" width="22.667" height="22.667"></span>
+              <div>
+                <h2 class="student-card__name" data-field="student_name">—</h2>
+                <p class="student-card__meta">
+                  <span data-field="cohort">—</span>
+                  <span class="bullet" aria-hidden="true">•</span>
+                  <span>Ref: <strong data-field="application_reference">—</strong></span>
+                </p>
+              </div>
+            </div>
+            <span class="enroll-badge" data-observer="badge">
+              <img src="assets/icons/icon-dash-clock.svg" alt="" width="13.333" height="13.333" data-badge="icon">
+              <span data-badge="label">—</span>
+            </span>
+          </div>
+
+          <!-- Registrar's note (only when resubmission was requested) -->
+          <div class="status-alert" data-observer="remarks" role="status" aria-live="polite" hidden>
+            <span class="status-alert__icon" aria-hidden="true">!</span>
+            <div class="status-alert__body">
+              <p class="status-alert__title">Message from the Registrar</p>
+              <p class="status-alert__text" data-remarks="text"></p>
+            </div>
+            <a class="status-alert__action" href="documents.html#resubmit">Re-upload Document</a>
+          </div>
+
+          <!-- Five-stage tracker — drawn by TimelineObserver -->
+          <section class="page-section" aria-labelledby="timeline_heading">
+            <h2 class="section-heading" id="timeline_heading"><span class="dot dot--lg" aria-hidden="true"></span>Admission Stages</h2>
+            <ol class="timeline" data-observer="timeline" aria-live="polite"></ol>
+          </section>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/statusPage.js"></script>
+</body>
+</html>

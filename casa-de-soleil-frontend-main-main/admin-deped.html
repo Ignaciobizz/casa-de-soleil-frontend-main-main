@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-required-role="admin">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DepEd LRN Clearinghouse | Casa De Soleil Registrar</title>
+
+  <!-- ROUTE GUARD: no "admin" session → index.html (runs before render) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="admin" data-page="deped">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell portal-shell--admin">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Registrar navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content portal-content--admin" id="main_content">
+
+        <div class="desk-head">
+          <div>
+            <p class="admin-crumbs"><strong>Registrar Desk</strong><span aria-hidden="true">•</span><span>DepEd Document Desk</span></p>
+            <h1 class="admin-title">DepEd Learner Record &amp; LRN Clearinghouse</h1>
+            <p class="admin-subtitle">Official PSA birth certificate verification and DepEd LIS database matching for SY 2026–2027</p>
+          </div>
+          <span class="pill pill--sy desk-head__pill">SY 2026–2027 Regular Cycle</span>
+        </div>
+
+        <!-- Active applicant + the 3 DepEd documents — DocumentDeskObserver (adminDepedPage.js) -->
+        <section class="workspace desk-panel" aria-labelledby="desk_applicant_name" data-observer="document_desk">
+          <div class="desk-summary">
+            <span class="record-avatar"><img src="assets/icons/icon-admin-avatar.svg" alt="" width="16" height="16"></span>
+            <div class="desk-summary__main">
+              <h2 class="record-row__name" id="desk_applicant_name" data-desk="name">DELA CRUZ, Juan A.</h2>
+              <p class="record-row__meta">
+                <span>Grade: <strong data-desk="grade">Nursery</strong> <span data-desk="cohort">(Morning Cohort)</span></span>
+                <span class="bullet" aria-hidden="true">•</span>
+                <span>DepEd LRN: <span class="lrn-chip" data-desk="lrn">—</span></span>
+              </p>
+            </div>
+            <span class="applicant-badge applicant-badge--pending" data-desk="badge">⏳ PENDING REVIEW</span>
+          </div>
+          <div class="deped-docs" data-desk="docs"></div>
+        </section>
+
+        <!-- LRN stats — LrnStatsObserver -->
+        <section class="stat-grid" aria-label="LRN statistics" data-observer="lrn_stats">
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">LRN Cleared</p><span class="stat-chip"><img src="assets/icons/icon-admin-verified.svg" alt="" width="10" height="10">Matched</span></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="cleared">0</span><span class="stat-card__unit stat-card__unit--good">Learners</span></p>
+            <p class="stat-card__note">Confirmed against the DepEd LIS</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">For Matching</p><img src="assets/icons/icon-admin-pending.svg" alt="" width="14.25" height="15.75"></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="pending">0</span><span class="stat-card__unit">Learners</span></p>
+            <p class="stat-card__note">LRN given, not yet confirmed</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">No LRN Yet</p><img src="assets/icons/icon-admin-users.svg" alt="" width="16.5" height="12"></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="missing">0</span><span class="stat-card__unit">Learners</span></p>
+            <p class="stat-card__note">First-time learners needing an LRN</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">LIS Sync</p><img src="assets/icons/icon-admin-sync.svg" alt="" width="9.333" height="9.333"></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="rate">0%</span><span class="stat-card__unit stat-card__unit--good">Complete</span></p>
+            <p class="stat-card__note">School ID 410312 • SY 2026–2027</p>
+          </article>
+        </section>
+
+        <div class="split-2 split-2--equal">
+          <!-- 1. LRN lookup -->
+          <section class="workspace" aria-labelledby="lookup_heading">
+            <div class="workspace__head">
+              <h2 class="workspace__title" id="lookup_heading"><img src="assets/icons/icon-id-card.svg" alt="" width="13.333" height="15.333">LRN Lookup</h2>
+              <span class="workspace__chip">DepEd LIS</span>
+            </div>
+            <!-- BACKEND NOTE: GET api/lrn-lookup.php?lrn_query= -->
+            <form class="form workspace__body" id="lrn_lookup_form" name="lrn_lookup_form" action="api/lrn-lookup.php" method="get" novalidate>
+              <div class="field">
+                <label class="field__label" for="lrn_query"><span>Learner Reference Number <span class="required" aria-hidden="true">*</span></span><span class="field__hint">12 digits</span></label>
+                <div class="lrn-search-row">
+                  <input class="field-input" type="text" id="lrn_query" name="lrn_query" inputmode="numeric" maxlength="12" placeholder="e.g. 109283746512" aria-describedby="lrn_query_error">
+                  <button type="submit" class="btn btn--maroon lrn-search-row__btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search LIS</button>
+                </div>
+                <p class="form-error" id="lrn_query_error" aria-live="polite"></p>
+              </div>
+              <div class="lrn-lookup-result" data-render="lookup_result" aria-live="polite"></div>
+            </form>
+          </section>
+
+          <!-- 2. Assign / confirm an LRN -->
+          <section class="workspace" aria-labelledby="assign_heading">
+            <div class="workspace__head">
+              <h2 class="workspace__title" id="assign_heading"><img src="assets/icons/icon-stamp-check.svg" alt="" width="18.333" height="17.5">Assign &amp; Clear LRN</h2>
+              <span class="workspace__chip">Registrar action</span>
+            </div>
+            <!-- BACKEND NOTE: POST api/lrn-clear.php with applicant_id, assigned_lrn -->
+            <form class="form workspace__body" id="lrn_assignment_form" name="lrn_assignment_form" action="api/lrn-clear.php" method="post" novalidate>
+              <div id="lrn_assignment_alert" class="form-alert" role="alert" hidden></div>
+              <div class="field">
+                <label class="field__label" for="applicant_id"><span>Learner <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="applicant_id" name="applicant_id" aria-describedby="applicant_id_error"></select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="applicant_id_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="assigned_lrn"><span>LRN to Clear <span class="required" aria-hidden="true">*</span></span><span class="field__hint">12 digits</span></label>
+                <input class="field-input" type="text" id="assigned_lrn" name="assigned_lrn" inputmode="numeric" maxlength="12" placeholder="12-digit LRN from the DepEd LIS" aria-describedby="assigned_lrn_error">
+                <p class="form-error" id="assigned_lrn_error" aria-live="polite"></p>
+              </div>
+              <div class="page-actions"><button type="submit" class="btn btn--approve"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Save &amp; Clear LRN</button></div>
+            </form>
+          </section>
+        </div>
+
+        <!-- 3. Learner table — LrnTableObserver -->
+        <section class="workspace workspace--spaced" aria-labelledby="learners_heading">
+          <div class="workspace__head">
+            <h2 class="workspace__title" id="learners_heading"><img src="assets/icons/icon-admin-folder.svg" alt="" width="18.333" height="14.667">Learner Records</h2>
+            <span class="workspace__chip">DepEd SY 2026–2027</span>
+          </div>
+          <div class="table-wrap table-wrap--spaced">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Learner</th><th scope="col">Grade</th><th scope="col">LRN</th><th scope="col">Documents</th><th scope="col">LRN Status</th><th scope="col">Action</th></tr>
+              </thead>
+              <tbody data-observer="lrn_table"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="portal-footer portal-footer--admin" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <!-- ================= Document review / verify dialog (opened by the 3 document buttons) ================= -->
+  <div class="modal" id="doc_review_modal" hidden>
+    <div class="modal__dialog doc-review-dialog" role="dialog" aria-modal="true" aria-labelledby="doc_review_title">
+      <header class="doc-review-dialog__header">
+        <div>
+          <h2 class="doc-review-dialog__title" id="doc_review_title" tabindex="-1">Review Document</h2>
+          <p class="doc-review-dialog__sub" data-review="applicant"></p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--stone" data-review="close" aria-label="Close document review">
+          <img src="assets/icons/icon-modal-close.svg" alt="" width="11.667" height="11.667">
+        </button>
+      </header>
+
+      <section class="doc-viewer" aria-label="Document preview">
+        <div class="doc-viewer__toolbar">
+          <span class="pill pill--sy" data-review="doc_label">PSA Birth Certificate</span>
+          <span class="status-badge status-badge--review" data-review="doc_state">Pending Review</span>
+        </div>
+        <div class="doc-viewer__window">
+          <div class="doc-paper" data-review="paper"></div>
+        </div>
+        <div class="doc-viewer__status">
+          <span>Scanned upload • <span data-review="doc_file"></span></span>
+          <span>DepEd LIS cross-check</span>
+        </div>
+      </section>
+
+      <div class="doc-review-dialog__actions">
+        <button type="button" class="btn btn--outline" data-review="cancel">Close</button>
+        <button type="button" class="btn btn--approve" id="doc_approve_button" data-review="approve">Approve &amp; Verify Document</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/adminDepedPage.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuition Balance | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="tuition">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Treasury &amp; Finance Office</p>
+              <h1 class="dash-title" id="page_title">Tuition Balance</h1>
+              <p class="dash-subtitle">Assessment, payments and remaining balance for SY 2026–2027.</p>
+            </div>
+            <button type="button" class="btn btn--wizard btn--primary btn--compact" id="print_slip" hidden>Print Order Slip</button>
+          </div>
+
+          <!-- No payment saved on this device yet -->
+          <div class="empty-state" data-view="empty" hidden>
+            <p>No tuition record yet. Your assessment appears here after you submit the enrollment form and choose a payment option.</p>
+            <p class="empty-state__action"><a href="enroll.html" class="btn btn--wizard btn--primary btn--compact">Go to Enrollment Form</a></p>
+          </div>
+
+          <div class="page-section" data-view="ledger" hidden>
+            <!-- Assessment summary (reuses the payment-modal tuition box) -->
+            <div class="tuition-box">
+              <div class="tuition-box__head">
+                <p class="tuition-box__title"><img src="assets/icons/icon-tuition-receipt.svg" alt="" width="15" height="16.667">Tuition &amp; Assessment Summary</p>
+                <span class="metric-pill" id="ledger_pill">—</span>
+              </div>
+              <dl class="tuition-box__grid">
+                <div class="tuition-box__col">
+                  <dt class="tuition-box__label">Total Fee</dt>
+                  <dd><p class="tuition-box__amount" data-ledger="net_tuition">—</p><p class="tuition-box__note" data-ledger="discount_note">—</p></dd>
+                </div>
+                <div class="tuition-box__col">
+                  <dt class="tuition-box__label">Total Paid</dt>
+                  <dd><p class="tuition-box__amount" data-ledger="amount_paid">—</p><p class="tuition-box__note" data-ledger="paid_note">—</p></dd>
+                </div>
+                <div class="tuition-box__col tuition-box__col--due">
+                  <dt class="tuition-box__label">Remaining Balance</dt>
+                  <dd><p class="tuition-box__amount" data-ledger="balance">—</p><p class="tuition-box__note" data-ledger="balance_note">—</p></dd>
+                </div>
+              </dl>
+            </div>
+
+            <dl class="pay-strip">
+              <div class="pay-strip__item"><dt>Payment Plan</dt><dd data-ledger="plan">—</dd></div>
+              <div class="pay-strip__item"><dt>Payment Method</dt><dd data-ledger="method">—</dd></div>
+              <div class="pay-strip__item"><dt>Payment Status</dt><dd data-ledger="status">—</dd></div>
+              <div class="pay-strip__item"><dt>Payment Reference</dt><dd data-ledger="reference">—</dd></div>
+            </dl>
+            <p class="pay-strip__note" data-ledger="note" hidden></p>
+
+            <!-- Official fee breakdown (S.Y. 2026–2027 Marilao Campus) — tuition + Misc./Other Fees = total -->
+            <dl class="pay-strip" aria-label="Fee breakdown">
+              <div class="pay-strip__item"><dt>Tuition Fee</dt><dd data-ledger="tuition_fee">—</dd></div>
+              <div class="pay-strip__item"><dt>Misc. / Other Fees</dt><dd data-ledger="misc_fees">—</dd></div>
+              <div class="pay-strip__item"><dt>Total Fee</dt><dd data-ledger="total_fee">—</dd></div>
+              <div class="pay-strip__item"><dt>Due Upon Enrollment</dt><dd data-ledger="upon_enrollment">—</dd></div>
+            </dl>
+            <p class="pay-strip__note" data-ledger="reminder"></p>
+
+            <!-- Payment history -->
+            <section class="page-section" aria-labelledby="history_heading">
+              <h2 class="section-heading" id="history_heading"><span class="dot dot--lg" aria-hidden="true"></span>Payment History</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Channel</th><th scope="col">Reference / OR No.</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr>
+                  </thead>
+                  <tbody data-render="history"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Remaining balance schedule (installment plans only) -->
+            <section class="page-section" aria-labelledby="schedule_heading" data-view="installments" hidden>
+              <h2 class="section-heading" id="schedule_heading"><span class="dot dot--lg" aria-hidden="true"></span>Balance Payment Schedule</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Term</th><th scope="col">Due Date</th><th scope="col" class="num">Amount Due</th><th scope="col">Status</th></tr></thead>
+                  <tbody data-render="installments"></tbody>
+                </table>
+              </div>
+              <p class="pay-strip__note">Pay at the Finance Office (Room 102, Admin Building) or online through the portal before each due date.</p>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <!-- ============ PRINT-ONLY Order Slip (a direct child of <body>, see 12h in style.css) ============ -->
+  <article class="slip-sheet slip-sheet--compact print-only" id="tuition_slip" aria-hidden="true">
+    <div>
+      <header class="sheet-header">
+        <div class="sheet-header__brand">
+          <img class="sheet-header__logo" src="assets/casa-de-soleil-logo.png" alt="Casa De Soleil Crest" width="52" height="52">
+          <div>
+            <p class="sheet-header__school">Casa De Soleil Child Development Center</p>
+            <p class="sheet-header__office">Treasury &amp; Finance Office • Statement &amp; Order Slip</p>
+            <p class="sheet-header__address">Blk 14 Lot 18 to 21, Estrella Homes, Sta. Rosa 2, Marilao, Bulacan</p>
+            <p class="sheet-header__address">Tel: 0926 330 4823 • <strong>DepEd School ID: 410312</strong></p>
+          </div>
+        </div>
+        <div class="sheet-header__meta">
+          <span class="sheet-header__ref">REF: <span data-slip="reference">—</span></span>
+          <p class="sheet-header__date">Printed: <strong data-slip="printed">—</strong></p>
+        </div>
+      </header>
+      <hr class="sheet-rule">
+
+      <section class="sheet-section">
+        <h2 class="sheet-section__title">Enrollee &amp; Billing Summary</h2>
+        <div class="sheet-parties">
+          <div class="sheet-parties__col">
+            <h3 class="sheet-parties__head">Student Particulars</h3>
+            <dl class="sheet-dl">
+              <dt>Student Name</dt><dd><strong class="sheet-dl__big" data-slip="student_name">—</strong> <span class="sheet-dl__sub" data-slip="cohort"></span></dd>
+              <dt>Application Reference</dt><dd data-slip="application_reference">—</dd>
+            </dl>
+          </div>
+          <div class="sheet-parties__col">
+            <h3 class="sheet-parties__head">Guardian Particulars</h3>
+            <dl class="sheet-dl">
+              <dt>Parent / Guardian</dt><dd><strong class="sheet-dl__big" data-slip="guardian_name">—</strong></dd>
+              <dt>Payment Plan</dt><dd data-slip="plan">—</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section">
+        <h2 class="sheet-section__title">Fee Assessment</h2>
+        <div class="sheet-fees">
+          <div class="sheet-fee"><p class="sheet-fee__label">Tuition Fee</p><p class="sheet-fee__amount" data-slip="tuition_fee">—</p><p class="sheet-fee__note">SY 2026–2027 • <span data-slip="level">—</span></p></div>
+          <div class="sheet-fee"><p class="sheet-fee__label">Misc. / Other Fees</p><p class="sheet-fee__amount" data-slip="misc_fees">—</p><p class="sheet-fee__note">Marilao Campus</p></div>
+          <div class="sheet-fee"><p class="sheet-fee__label">Total Fee</p><p class="sheet-fee__amount" data-slip="total_fee">—</p><p class="sheet-fee__note">Due upon enrollment: <span data-slip="upon_enrollment">—</span></p></div>
+        </div>
+        <div class="sheet-fees">
+          <div class="sheet-fee"><p class="sheet-fee__label">Total Paid</p><p class="sheet-fee__amount" data-slip="amount_paid">—</p><p class="sheet-fee__note">Online + cashier receipts</p></div>
+          <div class="sheet-fee sheet-fee--focus"><p class="sheet-fee__label">Remaining Balance</p><p class="sheet-fee__amount" data-slip="balance">—</p><p class="sheet-fee__note">Present this slip at the Cashier</p></div>
+          <div class="sheet-fee"><p class="sheet-fee__label">Due-Date Reminder</p><p class="sheet-fee__note" data-slip="reminder">—</p></div>
+        </div>
+      </section>
+
+      <section class="sheet-section">
+        <h2 class="sheet-section__title">Payment History</h2>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Description</th><th>Reference / OR No.</th><th class="num">Amount</th></tr></thead>
+          <tbody data-render="slip_history"></tbody>
+        </table>
+        <p class="sheet-policy"><span>Accepted payment modes: <strong>Cash or Manager's Cheque</strong> (payable to <em>Casa De Soleil Child Development Center, Inc.</em>). Cashier: Room 102, Admin Building • Mon–Fri, 8:00 AM – 4:00 PM.</span></p>
+      </section>
+    </div>
+  </article>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/tuitionPage.js"></script>
+</body>
+</html>

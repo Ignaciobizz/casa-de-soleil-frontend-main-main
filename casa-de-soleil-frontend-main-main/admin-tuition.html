@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="admin">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuition Billing | Casa De Soleil Registrar</title>
+
+  <!-- ROUTE GUARD: no "admin" session → index.html (runs before render) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="admin" data-page="tuition">
+
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell portal-shell--admin">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Registrar navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content portal-content--admin" id="main_content">
+
+        <div>
+          <p class="admin-crumbs"><strong>Registrar Desk</strong><span aria-hidden="true">•</span><span>Tuition Billing</span></p>
+          <h1 class="admin-title">Downpayment &amp; Billing Clearance</h1>
+          <p class="admin-subtitle">Track tuition collections and post cashier payments (Official Receipts) for SY 2026–2027.</p>
+        </div>
+
+        <!-- Billing stats — BillingStatsObserver -->
+        <section class="stat-grid" aria-label="Billing statistics" data-observer="billing_stats">
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">Total Assessed</p><img src="assets/icons/icon-admin-users.svg" alt="" width="16.5" height="12"></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="assessed">₱0</span></p>
+            <p class="stat-card__note" data-stat="assessed_note">0 learners</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">Collected</p><span class="stat-chip"><img src="assets/icons/icon-admin-cleared.svg" alt="" width="10" height="10">Posted</span></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="collected">₱0</span></p>
+            <p class="stat-card__note" data-stat="collected_note">0% of assessment</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">Outstanding</p><img src="assets/icons/icon-admin-pending.svg" alt="" width="14.25" height="15.75"></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="outstanding">₱0</span></p>
+            <p class="stat-card__note">Installments + unpaid slips</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__head"><p class="stat-card__label">Tuition Cleared</p><span class="stat-chip"><img src="assets/icons/icon-admin-verified.svg" alt="" width="10" height="10">Cleared</span></div>
+            <p class="stat-card__value"><span class="stat-card__number" data-stat="cleared">0</span><span class="stat-card__unit stat-card__unit--good">Full Settled</span></p>
+            <p class="stat-card__note">Payment Verified • OR Issued</p>
+          </article>
+        </section>
+
+        <!-- Billing ledger -->
+        <section class="workspace" aria-labelledby="ledger_heading">
+          <div class="workspace__head">
+            <h2 class="workspace__title" id="ledger_heading"><img src="assets/icons/icon-admin-folder.svg" alt="" width="18.333" height="14.667">Billing Ledger</h2>
+            <!-- Filled by adminTuitionPage.js from the official fee schedule -->
+            <span class="workspace__chip" data-render="fee_chip">S.Y. 2026–2027 • Marilao Campus</span>
+          </div>
+
+          <!-- BACKEND NOTE: GET api/billing.php?search_query=&billing_filter= -->
+          <form class="filter-bar filter-bar--compact" id="billing_filter_form" name="billing_filter_form" action="api/billing.php" method="get" role="search">
+            <div class="field">
+              <label class="field__label" for="search_query">Search Learner</label>
+              <div class="search-wrap">
+                <img class="search-wrap__icon" src="assets/icons/icon-search.svg" alt="" width="14" height="14">
+                <input class="field-input" type="search" id="search_query" name="search_query" placeholder="Name or reference no." autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="billing_filter">Billing Status</label>
+              <div class="select-wrap">
+                <select class="field-input" id="billing_filter" name="billing_filter">
+                  <option value="all">All billing statuses</option>
+                  <option value="unpaid">Awaiting Cashier</option>
+                  <option value="partial">Installment Active</option>
+                  <option value="cleared">Fully Settled</option>
+                </select>
+                <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+              </div>
+            </div>
+            <button type="reset" class="btn btn--wizard btn--soft filter-bar__reset">Clear</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Learner</th><th scope="col">Plan &amp; Next Due</th>
+                  <th scope="col" class="num">Tuition Fee</th><th scope="col" class="num">Misc. Fees</th><th scope="col" class="num">Total Fee</th>
+                  <th scope="col" class="num">Due Upon Enrollment</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Balance</th>
+                  <th scope="col">Clearance</th><th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody data-observer="billing_table"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" data-render="billing_empty" hidden>No learners match these filters.</p>
+        </section>
+
+        <!-- Post a cashier payment -->
+        <section class="workspace workspace--spaced" aria-labelledby="payment_heading">
+          <div class="workspace__head">
+            <h2 class="workspace__title" id="payment_heading"><img src="assets/icons/icon-cash.svg" alt="" width="14.6667" height="10.6667">Record Cashier Payment</h2>
+            <span class="workspace__chip">Official Receipt</span>
+          </div>
+
+          <!-- BACKEND NOTE: POST api/record-payment.php with the field names below -->
+          <form class="form workspace__body" id="cashier_payment_form" name="cashier_payment_form" action="api/record-payment.php" method="post" novalidate>
+            <div id="cashier_payment_alert" class="form-alert" role="alert" hidden></div>
+
+            <div class="field-grid field-grid--3">
+              <div class="field">
+                <label class="field__label" for="payment_applicant_id"><span>Learner <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="payment_applicant_id" name="payment_applicant_id" aria-describedby="payment_applicant_id_error"></select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="payment_applicant_id_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="amount_received"><span>Amount Received (₱) <span class="required" aria-hidden="true">*</span></span><span class="field__hint" data-render="max_hint"></span></label>
+                <input class="field-input" type="number" id="amount_received" name="amount_received" min="1" step="0.01" inputmode="decimal" placeholder="0.00" aria-describedby="amount_received_error">
+                <p class="form-error" id="amount_received_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="or_number"><span>OR Number <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="or_number" name="or_number" placeholder="OR-2026-0001" autocomplete="off" aria-describedby="or_number_error">
+                <p class="form-error" id="or_number_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="payment_date"><span>Payment Date <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="date" id="payment_date" name="payment_date" aria-describedby="payment_date_error">
+                <p class="form-error" id="payment_date_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="payment_mode"><span>Mode of Payment <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="payment_mode" name="payment_mode" aria-describedby="payment_mode_error">
+                    <option value="cash">Cash</option>
+                    <option value="managers_cheque">Manager's Cheque</option>
+                  </select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="payment_mode_error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="page-actions">
+              <button type="reset" class="btn-text">Clear</button>
+              <button type="submit" class="btn btn--maroon">Post Payment</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="portal-footer portal-footer--admin" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/adminTuitionPage.js"></script>
+</body>
+</html>

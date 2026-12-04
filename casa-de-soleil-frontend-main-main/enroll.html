@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Enrollment | Casa De Soleil Parent Portal</title>
+  <link rel="icon" type="image/png" href="assets/casa-de-soleil-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="enroll-page">
+
+  <!-- ================= Top Navigation Header (shared component) ================= -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="site-header__left">
+        <a href="index.html" class="brand" aria-label="Casa De Soleil home">
+          <img class="brand__logo" src="assets/casa-de-soleil-logo.png" alt="Casa De Soleil Child Development Center logo" width="48" height="48">
+          <div>
+            <p class="brand__name">Casa De Soleil</p>
+            <p class="brand__tagline">Parent Enrollment Portal</p>
+          </div>
+        </a>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="chip-year">SY 2026-2027</span>
+      </div>
+
+      <a href="home.html" class="header-link">
+        <img src="assets/icons/icon-arrow-left.svg" alt="" width="8.28516" height="3.28125">
+        <span>Return to Main Website</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wizard">
+
+    <!-- ================= Portal Context Header ================= -->
+    <section class="panel portal-header" aria-labelledby="page_title">
+      <div>
+        <div class="portal-header__meta">
+          <span id="step_chip" class="step-chip">Step 01 / 04</span>
+          <span class="ref-code" data-reference>[Ref: CDS-2026-TEMP-XXXX]</span>
+        </div>
+        <h1 id="page_title" class="portal-header__title">Online Student Enrollment Form</h1>
+        <p id="portal_subtitle" class="portal-header__subtitle">School Year 2026–2027 • Please fill in the details below to register your child.</p>
+      </div>
+
+      <!-- Managed by the SINGLETON DraftSessionManager via AutoSaveObserver -->
+      <div class="autosave-pill" role="status">
+        <img src="assets/icons/icon-info.svg" alt="" width="18.3333" height="18.3333">
+        <div>
+          <p class="autosave-pill__title">Auto-Save Active</p>
+          <p id="autosave_status" class="autosave-pill__status">Unsubmitted session draft</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4-Step Progress Bar (updated by StepperObserver) ================= -->
+    <nav class="panel" aria-label="Enrollment progress">
+      <div id="wizard_stepper" class="stepper">
+        <div class="stepper__track" aria-hidden="true"><div class="stepper__fill"></div></div>
+        <ol class="stepper__list">
+          <li class="stepper__step" data-step="1"
+              data-icon-idle="assets/icons/icon-step-student-active.svg"
+              data-icon-active="assets/icons/icon-step-student-active.svg"
+              data-icon-done="assets/icons/icon-step-check.svg">
+            <span class="stepper__circle"><img class="stepper__icon" src="assets/icons/icon-step-student-active.svg" alt=""></span>
+            <span class="stepper__title">Step 1</span>
+            <span class="stepper__caption">Student Information</span>
+          </li>
+          <li class="stepper__step" data-step="2"
+              data-icon-idle="assets/icons/icon-step-guardian.svg"
+              data-icon-active="assets/icons/icon-step-guardian-active.svg"
+              data-icon-done="assets/icons/icon-step-check.svg">
+            <span class="stepper__circle"><img class="stepper__icon" src="assets/icons/icon-step-guardian.svg" alt=""></span>
+            <span class="stepper__title">Step 2</span>
+            <span class="stepper__caption">Parent/Guardian Details</span>
+          </li>
+          <li class="stepper__step" data-step="3"
+              data-icon-idle="assets/icons/icon-step-documents.svg"
+              data-icon-active="assets/icons/icon-step-documents-active.svg"
+              data-icon-done="assets/icons/icon-step-check.svg">
+            <span class="stepper__circle"><img class="stepper__icon" src="assets/icons/icon-step-documents.svg" alt=""></span>
+            <span class="stepper__title">Step 3</span>
+            <span class="stepper__caption">Document Uploaders</span>
+          </li>
+          <li class="stepper__step stepper__step--final" data-step="4"
+              data-icon-idle="assets/icons/icon-step-review.svg"
+              data-icon-active="assets/icons/icon-step-review-active.svg"
+              data-icon-done="assets/icons/icon-step-check.svg"
+              data-caption-idle="Summary Review"
+              data-caption-active="Summary &amp; Confirmation">
+            <span class="stepper__circle"><img class="stepper__icon" src="assets/icons/icon-step-review.svg" alt=""></span>
+            <span class="stepper__title">Step 4</span>
+            <span class="stepper__caption">Summary Review</span>
+          </li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- Form-level messages (validation hints, draft saved, submitted) -->
+    <div id="wizard_alert" class="form-alert" role="alert" hidden></div>
+
+    <!-- =====================================================================
+         ENROLLMENT FORM
+         BACKEND NOTE: every field's `name` = its `id` = suggested DB column.
+         Files are sent as multipart/form-data under the doc_* names.
+         ===================================================================== -->
+    <form id="enrollment_form" name="enrollment_form" class="wizard-form" action="api/enroll.php" method="POST" enctype="multipart/form-data" novalidate>
+
+      <input type="hidden" id="draft_reference" name="draft_reference" value="">
+
+      <!-- ======================= STEP 1: STUDENT ======================= -->
+      <section class="wizard-step" data-wizard-step="1" aria-labelledby="step1_heading">
+        <div class="section-card">
+          <div class="section-card__header">
+            <h2 id="step1_heading" class="section-card__title" tabindex="-1" data-step-heading>
+              <img src="assets/icons/icon-section-student.svg" alt="" width="18.3333" height="18.3333">
+              Student Personal Information
+            </h2>
+            <span class="section-card__tag">Required Information</span>
+          </div>
+
+          <div class="section-card__body">
+            <div class="field-grid field-grid--3">
+              <div class="field">
+                <label class="field__label" for="first_name"><span>First Name <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="first_name" name="first_name" placeholder="e.g., Juan" autocomplete="given-name" required aria-describedby="first_name_error">
+                <p class="form-error" id="first_name_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="middle_name"><span>Middle Name</span></label>
+                <input class="field-input" type="text" id="middle_name" name="middle_name" placeholder="e.g., Alcantara" autocomplete="additional-name" aria-describedby="middle_name_error">
+                <p class="form-error" id="middle_name_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="last_name"><span>Last Name <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="last_name" name="last_name" placeholder="e.g., Dela Cruz" autocomplete="family-name" required aria-describedby="last_name_error">
+                <p class="form-error" id="last_name_error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="lrn">
+                  <span>Learner Reference Number (LRN - 12 Digits if available)</span>
+                  <span class="field__hint">Optional</span>
+                </label>
+                <input class="field-input" type="text" id="lrn" name="lrn" placeholder="12-Digit DepEd LRN or Leave Blank" inputmode="numeric" maxlength="12" aria-describedby="lrn_error">
+                <p class="form-error" id="lrn_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="name_extension"><span>Name Extension</span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="name_extension" name="name_extension">
+                    <option value="none" selected>None / N/A</option>
+                    <option value="jr">Jr.</option>
+                    <option value="sr">Sr.</option>
+                    <option value="ii">II</option>
+                    <option value="iii">III</option>
+                    <option value="iv">IV</option>
+                  </select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="grade_level"><span>Grade Level Applying For <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="select-wrap">
+                  <select class="field-input" id="grade_level" name="grade_level" required aria-describedby="grade_level_error">
+                    <option value="" selected disabled>Select Level: Pre-School or Grade School</option>
+                    <!-- Pre-School fee tier (see GRADE_LEVELS in js/enrollmentBuilder.js) -->
+                    <optgroup label="Pre-School">
+                      <option value="nursery">Nursery</option>
+                      <option value="kindergarten_1">Kindergarten 1</option>
+                      <option value="kindergarten_2">Kindergarten 2</option>
+                      <option value="preparatory">Preparatory</option>
+                    </optgroup>
+                    <!-- Grade School fee tier -->
+                    <optgroup label="Grade School">
+                      <option value="grade_school">Grade School / Elementary</option>
+                    </optgroup>
+                  </select>
+                  <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                </div>
+                <p class="form-error" id="grade_level_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="date_of_birth"><span>Date of Birth <span class="required" aria-hidden="true">*</span></span></label>
+                <div class="date-wrap">
+                  <input class="field-input" type="date" id="date_of_birth" name="date_of_birth" required aria-describedby="date_of_birth_error">
+                  <img class="date-wrap__icon" src="assets/icons/icon-calendar.svg" alt="" width="15" height="16.6667">
+                </div>
+                <p class="form-error" id="date_of_birth_error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <span class="field__label" id="gender_label"><span>Gender <span class="required" aria-hidden="true">*</span></span></span>
+                <div class="radio-group" role="radiogroup" aria-labelledby="gender_label" aria-describedby="gender_error" data-group="gender">
+                  <label class="radio-tile" for="gender_female">
+                    <input type="radio" id="gender_female" name="gender" value="female" required> Female
+                  </label>
+                  <label class="radio-tile" for="gender_male">
+                    <input type="radio" id="gender_male" name="gender" value="male"> Male
+                  </label>
+                </div>
+                <p class="form-error" id="gender_error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="home_language"><span>Primary Home Language / Tongue <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="home_language" name="home_language" placeholder="e.g., Filipino, English, Cebuano" required aria-describedby="home_language_error">
+                <p class="form-error" id="home_language_error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="special_notes"><span>Special Notes / Accommodations (Optional)</span></label>
+              <textarea class="field-input" id="special_notes" name="special_notes" rows="3" placeholder="Enter any physical, dietary, or developmental considerations known for early intervention..."></textarea>
+            </div>
+
+            <div class="notice">
+              <img src="assets/icons/icon-notice-info.svg" alt="" width="16.6667" height="18.6667">
+              <div>
+                <p class="notice__title">Next Section: Parent/Guardian Details</p>
+                <p>In Step 2, you will provide primary contact details, emergency contacts, and home address information.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= STEP 2: GUARDIANS ======================= -->
+      <section class="wizard-step" data-wizard-step="2" aria-labelledby="step2_heading" hidden>
+        <div class="section-card">
+          <div class="section-card__header">
+            <h2 id="step2_heading" class="section-card__title" tabindex="-1" data-step-heading>
+              <img src="assets/icons/icon-section-guardian.svg" alt="" width="18.3333" height="14.6667">
+              Primary &amp; Secondary Guardian Information
+            </h2>
+            <span class="section-card__tag">Required Information</span>
+          </div>
+
+          <div class="section-card__body">
+            <!-- Primary guardian -->
+            <div class="subsection">
+              <h3 class="subsection__title">
+                <img src="assets/icons/icon-person.svg" alt="" width="12" height="12">
+                Primary Guardian (Father / Legal Guardian)
+              </h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="field__label" for="primary_guardian_name"><span>Full Name <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="text" id="primary_guardian_name" name="primary_guardian_name" placeholder="e.g., Dela Cruz, Roberto M." autocomplete="name" required aria-describedby="primary_guardian_name_error">
+                  <p class="form-error" id="primary_guardian_name_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="primary_guardian_occupation"><span>Occupation</span></label>
+                  <input class="field-input" type="text" id="primary_guardian_occupation" name="primary_guardian_occupation" placeholder="e.g., Civil Engineer" autocomplete="organization-title">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="primary_guardian_contact"><span>Contact Number <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="tel" id="primary_guardian_contact" name="primary_guardian_contact" placeholder="e.g., +63 917 123 4567" autocomplete="tel" required aria-describedby="primary_guardian_contact_error">
+                  <p class="form-error" id="primary_guardian_contact_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="primary_guardian_email"><span>Email Address <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="email" id="primary_guardian_email" name="primary_guardian_email" placeholder="e.g., roberto.delacruz@email.com" autocomplete="email" required aria-describedby="primary_guardian_email_error">
+                  <p class="form-error" id="primary_guardian_email_error" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Secondary guardian -->
+            <div class="subsection">
+              <h3 class="subsection__title">
+                <img src="assets/icons/icon-person.svg" alt="" width="12" height="12">
+                Secondary Guardian (Mother / Legal Guardian)
+              </h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="field__label" for="secondary_guardian_name"><span>Full Name (Maiden) <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="text" id="secondary_guardian_name" name="secondary_guardian_name" placeholder="e.g., Santos, Maria Elena B." required aria-describedby="secondary_guardian_name_error">
+                  <p class="form-error" id="secondary_guardian_name_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="secondary_guardian_occupation"><span>Occupation</span></label>
+                  <input class="field-input" type="text" id="secondary_guardian_occupation" name="secondary_guardian_occupation" placeholder="e.g., Certified Public Accountant">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="secondary_guardian_contact"><span>Contact Number <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="tel" id="secondary_guardian_contact" name="secondary_guardian_contact" placeholder="e.g., +63 918 765 4321" required aria-describedby="secondary_guardian_contact_error">
+                  <p class="form-error" id="secondary_guardian_contact_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="secondary_guardian_email"><span>Email Address</span></label>
+                  <input class="field-input" type="email" id="secondary_guardian_email" name="secondary_guardian_email" placeholder="e.g., maria.delacruz@email.com" aria-describedby="secondary_guardian_email_error">
+                  <p class="form-error" id="secondary_guardian_email_error" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card__header">
+            <h2 class="section-card__title">
+              <img src="assets/icons/icon-section-residence.svg" alt="" width="16.5" height="17.4167">
+              Residence &amp; Emergency Contact Information
+            </h2>
+            <span class="section-card__tag">Official Records</span>
+          </div>
+
+          <div class="section-card__body">
+            <!-- Residential address -->
+            <div class="subsection">
+              <h3 class="subsection__title">
+                <img src="assets/icons/icon-home.svg" alt="" width="12" height="13.5">
+                Residential Address
+              </h3>
+              <div class="field">
+                <label class="field__label" for="address_street"><span>House No. &amp; Street Address <span class="required" aria-hidden="true">*</span></span></label>
+                <input class="field-input" type="text" id="address_street" name="address_street" placeholder="e.g., Blk 14 Lot 8, Mahogany St., Vista Verde Subdivision" autocomplete="address-line1" required aria-describedby="address_street_error">
+                <p class="form-error" id="address_street_error" aria-live="polite"></p>
+              </div>
+              <div class="field-grid field-grid--3">
+                <div class="field">
+                  <label class="field__label" for="address_province"><span>Province <span class="required" aria-hidden="true">*</span></span></label>
+                  <div class="select-wrap">
+                    <select class="field-input" id="address_province" name="address_province" autocomplete="address-level1" required aria-describedby="address_province_error">
+                      <option value="">Select Province</option>
+                    </select>
+                    <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                  </div>
+                  <p class="form-error" id="address_province_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="address_city"><span>City / Municipality <span class="required" aria-hidden="true">*</span></span></label>
+                  <div class="select-wrap">
+                    <select class="field-input" id="address_city" name="address_city" autocomplete="address-level2" required disabled aria-describedby="address_city_error">
+                      <option value="">Select City / Municipality</option>
+                    </select>
+                    <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                  </div>
+                  <p class="form-error" id="address_city_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="address_barangay"><span>Barangay <span class="required" aria-hidden="true">*</span></span></label>
+                  <div class="select-wrap">
+                    <select class="field-input" id="address_barangay" name="address_barangay" autocomplete="address-level3" required disabled aria-describedby="address_barangay_error">
+                      <option value="">Select Barangay</option>
+                    </select>
+                    <img class="select-wrap__icon" src="assets/icons/icon-chevron-down.svg" alt="" width="10" height="6.16667">
+                  </div>
+                  <p class="form-error" id="address_barangay_error" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Emergency contact -->
+            <div class="subsection">
+              <h3 class="subsection__title">
+                <img src="assets/icons/icon-emergency.svg" alt="" width="12.975" height="13.5">
+                Emergency Contact (Designated Authorized Person)
+              </h3>
+              <div class="field-grid field-grid--3">
+                <div class="field">
+                  <label class="field__label" for="emergency_contact_name"><span>Full Name <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="text" id="emergency_contact_name" name="emergency_contact_name" placeholder="e.g., Elena B. Santos" required aria-describedby="emergency_contact_name_error">
+                  <p class="form-error" id="emergency_contact_name_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="emergency_contact_relationship"><span>Relationship to Student <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="text" id="emergency_contact_relationship" name="emergency_contact_relationship" placeholder="e.g., Grandmother / Aunt" required aria-describedby="emergency_contact_relationship_error">
+                  <p class="form-error" id="emergency_contact_relationship_error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="emergency_contact_number"><span>Mobile Number <span class="required" aria-hidden="true">*</span></span></label>
+                  <input class="field-input" type="tel" id="emergency_contact_number" name="emergency_contact_number" placeholder="e.g., +63 920 111 2233" required aria-describedby="emergency_contact_number_error">
+                  <p class="form-error" id="emergency_contact_number_error" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="notice">
+              <img src="assets/icons/icon-notice-info.svg" alt="" width="16.6667" height="18.6667">
+              <div>
+                <p class="notice__title">Notice for Step 3</p>
+                <p>In Step 3, you will be required to upload soft copies of DepEd Form 137 / SF10 and the PSA Birth Certificate.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= STEP 3: DOCUMENTS ======================= -->
+      <!-- Each card: dropzone (<label> around a hidden file input) + badge.
+           DocumentBadgeObserver swaps the badge to ATTACHED and shows the file chip. -->
+      <section class="wizard-step" data-wizard-step="3" aria-labelledby="step3_heading" hidden>
+        <h2 id="step3_heading" class="sr-only" tabindex="-1" data-step-heading>Step 3: Document Uploaders</h2>
+
+        <div class="doc-grid">
+          <!-- PSA Birth Certificate -->
+          <article class="doc-card" data-doc-key="doc_psa_birth_certificate">
+            <div class="doc-card__header">
+              <h3 class="doc-card__title">
+                <img src="assets/icons/icon-doc-psa.svg" alt="" width="16" height="20">
+                <span>PSA Birth Certificate <span class="required" aria-hidden="true">*</span></span>
+              </h3>
+              <span class="doc-badge" data-doc-badge data-default-text="Mandatory Requirement">
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333" data-badge-icon hidden>
+                <span data-badge-text>Mandatory Requirement</span>
+              </span>
+            </div>
+            <div class="doc-card__body">
+              <label class="dropzone" for="doc_psa_birth_certificate" data-dropzone>
+                <img src="assets/icons/icon-upload.svg" alt="" width="25.6667" height="18.6667">
+                <span class="dropzone__title">Drag and drop PSA Birth Certificate here, or click to browse files</span>
+                <span class="dropzone__hint">PDF, JPG, PNG up to 10MB</span>
+                <input class="sr-only" type="file" id="doc_psa_birth_certificate" name="doc_psa_birth_certificate" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="doc_psa_birth_certificate_error">
+              </label>
+              <div class="file-chip" data-file-chip hidden>
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333">
+                <span class="file-chip__name" data-file-name></span>
+                <span class="file-chip__size" data-file-size></span>
+                <button type="button" class="file-chip__remove" data-remove-doc="doc_psa_birth_certificate">Remove</button>
+              </div>
+              <p class="form-error" id="doc_psa_birth_certificate_error" aria-live="polite"></p>
+              <p class="doc-card__note">Official Philippine Statistics Authority copy on SECPA paper. Accepted formats: PDF, JPG, PNG (Max 10MB).</p>
+            </div>
+          </article>
+
+          <!-- Health / Immunization Card -->
+          <article class="doc-card" data-doc-key="doc_health_card">
+            <div class="doc-card__header">
+              <h3 class="doc-card__title">
+                <img src="assets/icons/icon-doc-health.svg" alt="" width="16" height="20">
+                <span>Child Immunization &amp; Health Clearance <span class="required" aria-hidden="true">*</span></span>
+              </h3>
+              <span class="doc-badge" data-doc-badge data-default-text="Mandatory Requirement">
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333" data-badge-icon hidden>
+                <span data-badge-text>Mandatory Requirement</span>
+              </span>
+            </div>
+            <div class="doc-card__body">
+              <label class="dropzone" for="doc_health_card" data-dropzone>
+                <img src="assets/icons/icon-upload.svg" alt="" width="25.6667" height="18.6667">
+                <span class="dropzone__title">Drag and drop Health / Vaccination Card here, or click to browse files</span>
+                <span class="dropzone__hint">PDF, JPG, PNG up to 10MB</span>
+                <input class="sr-only" type="file" id="doc_health_card" name="doc_health_card" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="doc_health_card_error">
+              </label>
+              <div class="file-chip" data-file-chip hidden>
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333">
+                <span class="file-chip__name" data-file-name></span>
+                <span class="file-chip__size" data-file-size></span>
+                <button type="button" class="file-chip__remove" data-remove-doc="doc_health_card">Remove</button>
+              </div>
+              <p class="form-error" id="doc_health_card_error" aria-live="polite"></p>
+              <p class="doc-card__note">Pediatrician immunization record / clearance certificate. Accepted formats: PDF, JPG, PNG (Max 10MB).</p>
+            </div>
+          </article>
+
+          <!-- 2x2 Student Studio Photo -->
+          <article class="doc-card" data-doc-key="doc_student_photo">
+            <div class="doc-card__header">
+              <h3 class="doc-card__title">
+                <img src="assets/icons/icon-doc-photo.svg" alt="" width="18" height="18">
+                <span>2x2 Student Studio Photo <span class="required" aria-hidden="true">*</span></span>
+              </h3>
+              <span class="doc-badge" data-doc-badge data-default-text="Mandatory Requirement">
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333" data-badge-icon hidden>
+                <span data-badge-text>Mandatory Requirement</span>
+              </span>
+            </div>
+            <div class="doc-card__body">
+              <label class="dropzone" for="doc_student_photo" data-dropzone>
+                <img src="assets/icons/icon-camera.svg" alt="" width="25.6667" height="23.3333">
+                <span class="dropzone__title">Drag and drop 2x2 ID Photo here, or click to browse files</span>
+                <span class="dropzone__hint">JPG, PNG up to 5MB</span>
+                <input class="sr-only" type="file" id="doc_student_photo" name="doc_student_photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="doc_student_photo_error">
+              </label>
+              <div class="file-chip" data-file-chip hidden>
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333">
+                <span class="file-chip__name" data-file-name></span>
+                <span class="file-chip__size" data-file-size></span>
+                <button type="button" class="file-chip__remove" data-remove-doc="doc_student_photo">Remove</button>
+              </div>
+              <p class="form-error" id="doc_student_photo_error" aria-live="polite"></p>
+              <p class="doc-card__note">Recent studio portrait on solid white background. Color photo with full facial view.</p>
+            </div>
+          </article>
+
+          <!-- DepEd Form 137 / SF10 (optional) -->
+          <article class="doc-card" data-doc-key="doc_form_137">
+            <div class="doc-card__header">
+              <h3 class="doc-card__title">
+                <img src="assets/icons/icon-doc-form137.svg" alt="" width="21.5" height="16">
+                <span>DepEd Form 137 / SF10 (Permanent Record)</span>
+              </h3>
+              <span class="doc-badge doc-badge--optional" data-doc-badge data-default-text="Optional for Transferees">
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333" data-badge-icon hidden>
+                <span data-badge-text>Optional for Transferees</span>
+              </span>
+            </div>
+            <div class="doc-card__body">
+              <label class="dropzone" for="doc_form_137" data-dropzone>
+                <img src="assets/icons/icon-upload.svg" alt="" width="25.6667" height="18.6667">
+                <span class="dropzone__title">Drag and drop previous school Form 137 / SF10 here, or click to browse files</span>
+                <span class="dropzone__hint">No file selected (Optional for incoming Nursery) • PDF, JPG up to 10MB</span>
+                <input class="sr-only" type="file" id="doc_form_137" name="doc_form_137" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="doc_form_137_error">
+              </label>
+              <div class="file-chip" data-file-chip hidden>
+                <img src="assets/icons/icon-badge-check.svg" alt="" width="13.3333" height="13.3333">
+                <span class="file-chip__name" data-file-name></span>
+                <span class="file-chip__size" data-file-size></span>
+                <button type="button" class="file-chip__remove" data-remove-doc="doc_form_137">Remove</button>
+              </div>
+              <p class="form-error" id="doc_form_137_error" aria-live="polite"></p>
+              <p class="doc-card__note">Not required for fresh kindergarten or nursery enrollees without prior schooling records.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="notice notice--solid">
+          <img src="assets/icons/icon-notice-info.svg" alt="" width="16.6667" height="18.6667">
+          <div>
+            <p class="notice__title">Document Guidelines</p>
+            <p>Ensure all scanned copies are legible, uncropped, and free of glare. In Step 4, you will be able to review all details before final submission.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= STEP 4: SUMMARY REVIEW ======================= -->
+      <!-- Every [data-summary] box is filled in by SummaryObserver. -->
+      <section id="summary_review" class="wizard-step" data-wizard-step="4" aria-labelledby="step4_heading" hidden>
+
+        <!-- Card 1: Student & Family -->
+        <div class="summary-card">
+          <h2 id="step4_heading" class="summary-card__header" tabindex="-1" data-step-heading>
+            <span class="summary-card__emoji" aria-hidden="true">👦</span>
+            Student &amp; Family Summary
+          </h2>
+
+          <div class="summary-group">
+            <h3 class="summary-group__title">Student Information</h3>
+            <dl class="summary-grid">
+              <div class="summary-item"><dt>Student Full Name</dt><dd data-summary="student_full_name">—</dd></div>
+              <div class="summary-item"><dt>Grade Level Applied</dt><dd data-summary="grade_level">—</dd></div>
+              <div class="summary-item"><dt>DepEd LRN</dt><dd data-summary="lrn">—</dd></div>
+              <div class="summary-item">
+                <dt>Date of Birth &amp; Age</dt>
+                <dd><span data-summary="date_of_birth">—</span> <span class="summary-item__sub" data-summary="age" data-optional></span></dd>
+              </div>
+              <div class="summary-item"><dt>Gender</dt><dd data-summary="gender">—</dd></div>
+              <div class="summary-item"><dt>Primary Home Language</dt><dd data-summary="home_language">—</dd></div>
+              <div class="summary-item summary-item--full"><dt>Special Notes / Accommodations</dt><dd data-summary="special_notes">—</dd></div>
+            </dl>
+          </div>
+
+          <hr class="divider">
+
+          <div class="summary-group">
+            <h3 class="summary-group__title">Parent &amp; Guardian Details</h3>
+            <dl class="summary-grid">
+              <div class="summary-item">
+                <dt>Primary Guardian (Father)</dt>
+                <dd><span data-summary="primary_guardian_name">—</span> <span class="summary-item__sub" data-summary="primary_guardian_occupation" data-optional></span></dd>
+              </div>
+              <div class="summary-item"><dt>Contact Number</dt><dd data-summary="primary_guardian_contact">—</dd></div>
+              <div class="summary-item"><dt>Email Address</dt><dd data-summary="primary_guardian_email">—</dd></div>
+              <div class="summary-item">
+                <dt>Secondary Guardian (Mother)</dt>
+                <dd><span data-summary="secondary_guardian_name">—</span> <span class="summary-item__sub" data-summary="secondary_guardian_occupation" data-optional></span></dd>
+              </div>
+              <div class="summary-item"><dt>Contact Number</dt><dd data-summary="secondary_guardian_contact">—</dd></div>
+              <div class="summary-item"><dt>Email Address</dt><dd data-summary="secondary_guardian_email">—</dd></div>
+              <div class="summary-item summary-item--wide"><dt>Residential Address</dt><dd data-summary="residential_address">—</dd></div>
+              <div class="summary-item"><dt>Emergency Contact</dt><dd data-summary="emergency_contact">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Card 2: Uploaded documents checklist -->
+        <div class="summary-card">
+          <h2 class="summary-card__header">
+            <span class="summary-card__emoji" aria-hidden="true">📄</span>
+            Uploaded Documents
+          </h2>
+          <ul class="summary-docs">
+            <li class="summary-doc" data-summary-doc="doc_psa_birth_certificate" data-empty-text="No file attached">
+              <div class="summary-doc__info">
+                <img src="assets/icons/icon-summary-psa.svg" alt="" width="16" height="20">
+                <div>
+                  <p class="summary-doc__name">PSA Birth Certificate</p>
+                  <p class="summary-doc__file"><span data-doc-file></span> <span class="summary-doc__size" data-doc-size></span></p>
+                </div>
+              </div>
+              <span class="status-badge" data-doc-status><img src="assets/icons/icon-badge-na.svg" alt="" width="13.3333" height="13.3333"><span></span></span>
+            </li>
+            <li class="summary-doc" data-summary-doc="doc_health_card" data-empty-text="No file attached">
+              <div class="summary-doc__info">
+                <img src="assets/icons/icon-summary-health.svg" alt="" width="20" height="20">
+                <div>
+                  <p class="summary-doc__name">Child Immunization &amp; Health Clearance</p>
+                  <p class="summary-doc__file"><span data-doc-file></span> <span class="summary-doc__size" data-doc-size></span></p>
+                </div>
+              </div>
+              <span class="status-badge" data-doc-status><img src="assets/icons/icon-badge-na.svg" alt="" width="13.3333" height="13.3333"><span></span></span>
+            </li>
+            <li class="summary-doc" data-summary-doc="doc_student_photo" data-empty-text="No file attached">
+              <div class="summary-doc__info">
+                <img src="assets/icons/icon-summary-photo.svg" alt="" width="20" height="20">
+                <div>
+                  <p class="summary-doc__name">2x2 Student Studio Photo</p>
+                  <p class="summary-doc__file"><span data-doc-file></span> <span class="summary-doc__size" data-doc-size></span></p>
+                </div>
+              </div>
+              <span class="status-badge" data-doc-status><img src="assets/icons/icon-badge-na.svg" alt="" width="13.3333" height="13.3333"><span></span></span>
+            </li>
+            <li class="summary-doc" data-summary-doc="doc_form_137" data-empty-text="Not required for first-time Nursery / Kindergarten enrollees">
+              <div class="summary-doc__info">
+                <img src="assets/icons/icon-summary-form137.svg" alt="" width="20" height="16">
+                <div>
+                  <p class="summary-doc__name">DepEd Form 137 / SF10</p>
+                  <p class="summary-doc__file"><span data-doc-file></span> <span class="summary-doc__size" data-doc-size></span></p>
+                </div>
+              </div>
+              <span class="status-badge" data-doc-status><img src="assets/icons/icon-badge-na.svg" alt="" width="13.3333" height="13.3333"><span></span></span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Card 3: Declaration & privacy -->
+        <div class="summary-card">
+          <label class="declaration" for="declaration_confirmed" data-group="declaration_confirmed">
+            <input class="declaration__input" type="checkbox" id="declaration_confirmed" name="declaration_confirmed" value="1" required aria-describedby="declaration_confirmed_error">
+            <span>
+              <span class="declaration__title">Admissions Affirmation &amp; DepEd Regulatory Compliance</span>
+              <span class="declaration__text">I hereby certify that all information provided is true, accurate, and complete under DepEd regulations and Casa De Soleil enrollment guidelines.</span>
+            </span>
+          </label>
+          <p class="form-error" id="declaration_confirmed_error" aria-live="polite"></p>
+
+          <p class="privacy-note">
+            <img src="assets/icons/icon-lock-small.svg" alt="" width="13.3333" height="19.5">
+            <span><strong>Republic Act No. 10173 (Data Privacy Act of 2012):</strong> All student and parent personal records submitted through this portal are end-to-end encrypted and processed exclusively for Casa De Soleil school enrollment, verification, and academic recordkeeping.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= Form Action Navigation Footer ================= -->
+      <div class="panel wizard-actions">
+        <div class="wizard-actions__group">
+          <button type="button" id="btn_back" class="btn btn--wizard btn--soft">
+            <img src="assets/icons/icon-arrow-back.svg" alt="" width="12" height="12">
+            <span data-label>Back</span>
+          </button>
+          <button type="button" id="btn_save_draft" class="btn btn--wizard btn--tint">
+            <img src="assets/icons/icon-save.svg" alt="" width="13.5" height="13.5">
+            <span>Save Draft</span>
+          </button>
+        </div>
+
+        <div class="wizard-actions__group wizard-actions__group--end">
+          <p class="wizard-actions__note">Your progress is saved automatically.</p>
+          <button type="button" id="btn_next" class="btn btn--wizard btn--amber is-muted">
+            <span data-label>Next: Parent Details</span>
+            <img src="assets/icons/icon-arrow-right-muted.svg" alt="">
+          </button>
+          <button type="submit" id="btn_submit" class="btn btn--wizard btn--amber is-muted" hidden>
+            <span data-label>Proceed to Payment Options</span>
+            <img src="assets/icons/icon-arrow-right-dark.svg" alt="" width="14.75" height="14.75">
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- =====================================================================
+       PAYMENT FLOW (opens after Step 4) — controlled by js/paymentFlow.js
+       STRATEGY PATTERN (js/paymentStrategy.js) decides the amounts, the
+       reference number and which confirmation screen appears.
+       Every [data-pay="..."] element is filled in by PaymentView.
+       ===================================================================== -->
+
+  <!-- ============ Screen 2E: Select Payment Method & Option (modal) ============ -->
+  <div id="payment_modal" class="modal" hidden>
+
+    <!-- Panel 1 — payment channel + option (Screen 2E FP / Screen 2E ONSITE) -->
+    <section class="modal__dialog pay-dialog" role="dialog" aria-modal="true" aria-labelledby="payment_modal_title" data-payment-panel="select">
+      <!-- BACKEND NOTE: posts payment_method, payment_plan, amount_due,
+           reference_number and application_reference to api/payment.php -->
+      <form id="payment_form" name="payment_form" class="pay-dialog__body" action="api/payment.php" method="POST" novalidate>
+        <input type="hidden" id="application_reference" name="application_reference" value="">
+        <input type="hidden" id="amount_due" name="amount_due" value="">
+        <input type="hidden" id="reference_number" name="reference_number" value="">
+        <input type="hidden" id="fee_level" name="fee_level" value="">
+        <input type="hidden" id="payment_provider" name="payment_provider" value="">
+        <input type="hidden" id="provider_reference" name="provider_reference" value="">
+
+        <header class="pay-dialog__header">
+          <div>
+            <p class="pay-dialog__eyebrow">
+              <img src="assets/icons/icon-pay-step.svg" alt="" width="14.6667" height="10.6667">
+              Step 4 of 4 • Final Allocation
+            </p>
+            <h2 id="payment_modal_title" class="pay-dialog__title" tabindex="-1">Select Payment Method &amp; Option</h2>
+            <p class="pay-dialog__meta">
+              Application Ref: <span class="mono-strong" data-pay="application_reference">—</span>
+              • Student: <strong data-pay="student_name">—</strong> <span data-pay="grade_paren"></span>
+            </p>
+          </div>
+          <button type="button" class="icon-btn icon-btn--stone" data-modal-close aria-label="Close payment options">
+            <img src="assets/icons/icon-modal-close.svg" alt="" width="11.6667" height="11.6667">
+          </button>
+        </header>
+
+        <!-- Tuition & Assessment Summary — middle/right columns change with the strategy -->
+        <section class="tuition-box" aria-labelledby="tuition_box_title">
+          <div class="tuition-box__head">
+            <h3 id="tuition_box_title" class="tuition-box__title">
+              <img src="assets/icons/icon-tuition-receipt.svg" alt="" width="15" height="16.6667">
+              Tuition &amp; Assessment Summary
+            </h3>
+            <span class="pill pill--sy">SY 2026–2027 • Marilao Campus</span>
+          </div>
+          <!-- Every figure below is filled by PaymentView from the official fee schedule (paymentStrategy.js) -->
+          <dl class="tuition-box__grid">
+            <div class="tuition-box__col">
+              <dt class="tuition-box__label">Total Fee</dt>
+              <dd class="tuition-box__amount" data-pay="total_fee">—</dd>
+              <dd class="tuition-box__note" data-pay="fee_breakdown">—</dd>
+              <dd class="tuition-box__note" data-pay="fee_level_label">—</dd>
+            </div>
+            <div class="tuition-box__col tuition-box__col--due">
+              <dt class="tuition-box__label" data-pay="due_label">Due Upon Enrollment</dt>
+              <dd class="tuition-box__amount" data-pay="amount_due">—</dd>
+              <dd class="tuition-box__note" data-pay="due_note" data-tone="warning">—</dd>
+            </div>
+            <div class="tuition-box__col">
+              <dt class="tuition-box__label">Remaining Balance</dt>
+              <dd class="tuition-box__amount" data-pay="remaining_balance">—</dd>
+              <dd class="tuition-box__note tuition-box__settled" data-pay-settled>
+                <img src="assets/icons/icon-check-circle-green.svg" alt="" width="11.6667" height="11.6667">
+                <span>Fully Settled / Zero Balance</span>
+              </dd>
+              <dd class="tuition-box__note" data-pay="balance_note" hidden>—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Payment plan cards (radio group: payment_plan) — the 5 official plans.
+             Shared by BOTH channels below; prices follow the student's level. -->
+        <div class="pay-channels">
+          <div class="pay-channels__head">
+            <p id="pay_plan_label" class="pay-channels__label">Select Payment Plan</p>
+          </div>
+          <fieldset id="payment_plan_group" class="plan-choices" aria-labelledby="pay_plan_label">
+            <legend class="sr-only">Payment plan</legend>
+
+            <label class="plan-choice" for="payment_plan_cash">
+              <input class="pay-radio pay-radio--sm" type="radio" id="payment_plan_cash" name="payment_plan" value="cash" checked>
+              <span class="plan-choice__body">
+                <span class="plan-choice__title">Cash</span>
+                <span class="plan-choice__price">
+                  <span class="plan-choice__amount" data-pay="plan_cash_upon">—</span>
+                  <span class="plan-choice__was" data-pay="plan_cash_total">—</span>
+                </span>
+                <span class="plan-choice__note" data-pay="plan_cash_note">—</span>
+              </span>
+            </label>
+
+            <label class="plan-choice" for="payment_plan_semi_annual">
+              <input class="pay-radio pay-radio--sm" type="radio" id="payment_plan_semi_annual" name="payment_plan" value="semi_annual">
+              <span class="plan-choice__body">
+                <span class="plan-choice__title">Semi-Annual</span>
+                <span class="plan-choice__price">
+                  <span class="plan-choice__amount" data-pay="plan_semi_annual_upon">—</span>
+                  <span class="plan-choice__was" data-pay="plan_semi_annual_total">—</span>
+                </span>
+                <span class="plan-choice__note" data-pay="plan_semi_annual_note">—</span>
+                <span class="plan-choice__note" data-pay="plan_semi_annual_schedule">—</span>
+              </span>
+            </label>
+
+            <label class="plan-choice" for="payment_plan_quarterly">
+              <input class="pay-radio pay-radio--sm" type="radio" id="payment_plan_quarterly" name="payment_plan" value="quarterly">
+              <span class="plan-choice__body">
+                <span class="plan-choice__title">Quarterly</span>
+                <span class="plan-choice__price">
+                  <span class="plan-choice__amount" data-pay="plan_quarterly_upon">—</span>
+                  <span class="plan-choice__was" data-pay="plan_quarterly_total">—</span>
+                </span>
+                <span class="plan-choice__note" data-pay="plan_quarterly_note">—</span>
+                <span class="plan-choice__note" data-pay="plan_quarterly_schedule">—</span>
+              </span>
+            </label>
+
+            <label class="plan-choice" for="payment_plan_monthly">
+              <input class="pay-radio pay-radio--sm" type="radio" id="payment_plan_monthly" name="payment_plan" value="monthly">
+              <span class="plan-choice__body">
+                <span class="plan-choice__title">Monthly</span>
+                <span class="plan-choice__price">
+                  <span class="plan-choice__amount" data-pay="plan_monthly_upon">—</span>
+                  <span class="plan-choice__was" data-pay="plan_monthly_total">—</span>
+                </span>
+                <span class="plan-choice__note" data-pay="plan_monthly_note">—</span>
+                <span class="plan-choice__note" data-pay="plan_monthly_schedule">—</span>
+              </span>
+            </label>
+
+            <label class="plan-choice" for="payment_plan_easy_payment">
+              <input class="pay-radio pay-radio--sm" type="radio" id="payment_plan_easy_payment" name="payment_plan" value="easy_payment">
+              <span class="plan-choice__body">
+                <span class="plan-choice__title">Easy-Payment</span>
+                <span class="plan-choice__price">
+                  <span class="plan-choice__amount" data-pay="plan_easy_payment_upon">—</span>
+                  <span class="plan-choice__was" data-pay="plan_easy_payment_total">—</span>
+                </span>
+                <span class="plan-choice__note" data-pay="plan_easy_payment_note">—</span>
+                <span class="plan-choice__note" data-pay="plan_easy_payment_schedule">—</span>
+              </span>
+            </label>
+          </fieldset>
+        </div>
+
+        <!-- Payment channel cards (radio group: payment_method) -->
+        <div class="pay-channels">
+          <div class="pay-channels__head">
+            <p id="pay_channel_label" class="pay-channels__label">Select Payment Channel</p>
+            <p class="pay-channels__trust">
+              <img src="assets/icons/icon-shield-bsp.svg" alt="" width="10" height="12.5">
+              BSP Accredited Standards
+            </p>
+          </div>
+
+          <div role="radiogroup" aria-labelledby="pay_channel_label" class="pay-channels__list">
+
+            <!-- CARD 1: Online Payment -->
+            <div class="pay-option is-selected" data-pay-option="online">
+              <input class="pay-radio pay-option__radio" type="radio" id="payment_method_online" name="payment_method" value="online" checked>
+              <div class="pay-option__content">
+                <div class="pay-option__heading">
+                  <label class="pay-option__title" for="payment_method_online">
+                    <img class="when-selected" src="assets/icons/icon-pay-online-active.svg" alt="" width="18.3333" height="18.3333">
+                    <img class="when-idle" src="assets/icons/icon-pay-online-idle.svg" alt="" width="18.3333" height="18.3333">
+                    Online Payment
+                  </label>
+                  <span class="pay-badge">
+                    <img class="when-selected" src="assets/icons/icon-bolt-active.svg" alt="" width="8.66667" height="10.8333">
+                    <img class="when-idle" src="assets/icons/icon-bolt-idle.svg" alt="" width="8.66667" height="10.8333">
+                    Instant Slot Confirmation
+                  </span>
+                </div>
+                <p class="pay-option__desc">Instant slot reservation with real-time DepEd LIS clearance and automatic BIR e-receipt.</p>
+
+                <div class="pay-option__footer">
+                  <span class="ssl-note">
+                    <img class="when-selected" src="assets/icons/icon-lock-ssl.svg" alt="" width="8.66667" height="11.375">
+                    <img class="when-idle" src="assets/icons/icon-lock-ssl-idle.svg" alt="" width="8.66667" height="11.375">
+                    <span class="when-selected">256-bit SSL Encrypted</span>
+                    <span class="when-idle">256-bit SSL</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CARD 2: Pay On-Site at Finance Office -->
+            <div class="pay-option" data-pay-option="onsite">
+              <input class="pay-radio pay-option__radio" type="radio" id="payment_method_onsite" name="payment_method" value="onsite">
+              <div class="pay-option__content">
+                <div class="pay-option__heading pay-option__heading--row">
+                  <label class="pay-option__title" for="payment_method_onsite">
+                    <img class="when-selected" src="assets/icons/icon-pay-onsite-active.svg" alt="" width="18.4194" height="16.5">
+                    <img class="when-idle" src="assets/icons/icon-pay-onsite-idle.svg" alt="" width="18.4194" height="16.5">
+                    On-Site Finance (Cash Payment or QR PH Verification)
+                  </label>
+                  <span class="pay-badge">
+                    <img class="when-selected" src="assets/icons/icon-clock-active.svg" alt="" width="10.8333" height="10.8333">
+                    <img class="when-idle" src="assets/icons/icon-clock-idle.svg" alt="" width="10.8333" height="10.8333">
+                    <span class="when-selected">3-Day Grace Period</span>
+                    <span class="when-idle">3-Day Hold Period</span>
+                  </span>
+                </div>
+                <p class="pay-option__desc">
+                  Visit the Casa De Soleil Main Administration Office (Mon–Fri, 8:00 AM – 4:00 PM) to settle your fees in Cash or present your payment QR &amp; reference code for verification.
+                </p>
+                <p class="pay-option__location">
+                  <img src="assets/icons/icon-pin-orange.svg" alt="" width="8.75" height="12.5">
+                  Admin Building Cashier Desk, GF Admissions Hall
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <p id="payment_alert" class="form-alert form-alert--error" role="alert" hidden></p>
+
+        <footer class="pay-dialog__footer">
+          <button type="button" class="btn-text" data-modal-close>Cancel</button>
+          <button type="submit" id="btn_confirm_payment" class="btn btn--maroon">
+            <span data-label>Proceed with Selected Payment</span>
+            <img src="assets/icons/icon-arrow-right-white.svg" alt="" width="12" height="12">
+          </button>
+        </footer>
+      </form>
+    </section>
+
+    <!-- Panel 1b — MODAL 1: Complete Enrollment Payment (online channel only).
+         The method radios belong to #payment_form through form="payment_form". -->
+    <section class="modal__dialog pay-dialog checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="ewallet_title" data-payment-panel="ewallet" hidden>
+      <div class="pay-dialog__body">
+        <header class="pay-dialog__header">
+          <div>
+            <p class="pay-dialog__eyebrow">
+              <img src="assets/icons/icon-pay-step.svg" alt="" width="14.6667" height="10.6667">
+              Step 4 of 4 • Payment Details
+            </p>
+            <h2 id="ewallet_title" class="pay-dialog__title" tabindex="-1">Complete Enrollment Payment</h2>
+          </div>
+          <button type="button" class="icon-btn icon-btn--stone" data-modal-close aria-label="Close payment">
+            <img src="assets/icons/icon-modal-close.svg" alt="" width="11.6667" height="11.6667">
+          </button>
+        </header>
+
+        <!-- Summary card (soft warm cream box) -->
+        <section class="checkout-summary" aria-label="Payment summary">
+          <div class="checkout-summary__row">
+            <div>
+              <p class="checkout-summary__student" data-pay="student_name">—</p>
+              <p class="checkout-summary__grade" data-pay="grade_sy">—</p>
+            </div>
+            <span class="ref-pill" data-pay="application_reference">—</span>
+          </div>
+          <hr class="checkout-summary__divider">
+          <div class="checkout-summary__row">
+            <div>
+              <p class="checkout-summary__label">Total Amount Due:</p>
+              <p class="checkout-summary__amount" data-pay="amount_due_compact">—</p>
+              <p class="checkout-summary__sub" data-pay="plan_subtitle">—</p>
+            </div>
+            <span class="balance-pill" data-pay="balance_pill">₱0.00 Balance</span>
+          </div>
+        </section>
+
+        <!-- Select payment method: GCash / Maya / Card -->
+        <fieldset class="method-picker">
+          <legend class="method-picker__legend">Select Payment Method</legend>
+
+          <label class="method-card method-card--gcash" data-method-card="gcash">
+            <input class="sr-only" type="radio" name="ewallet_provider" value="gcash" form="payment_form">
+            <span class="method-card__logo method-card__logo--gcash" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="11" fill="#007DFE"/><path d="M16.2 9.2a5 5 0 1 0 .3 5.6h-3.2v-1.9h5.6c0 3.4-2.6 6.2-6 6.2a6.2 6.2 0 1 1 4.6-10.4l-1.3 1.5Z" fill="#fff"/></svg>
+            </span>
+            <span class="method-card__name">GCash</span>
+            <span class="method-card__radio" aria-hidden="true"></span>
+          </label>
+
+          <label class="method-card method-card--maya" data-method-card="maya">
+            <input class="sr-only" type="radio" name="ewallet_provider" value="maya" form="payment_form">
+            <span class="method-card__logo method-card__logo--maya" aria-hidden="true">maya</span>
+            <span class="method-card__name">Maya</span>
+            <span class="method-card__radio" aria-hidden="true"></span>
+          </label>
+
+          <label class="method-card method-card--card" data-method-card="card">
+            <input class="sr-only" type="radio" name="ewallet_provider" value="card" form="payment_form">
+            <span class="method-card__logo method-card__logo--visa" aria-hidden="true">VISA</span>
+            <span class="method-card__name">Card / Visa</span>
+            <span class="method-card__radio" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+
+        <p class="secure-note">
+          <img src="assets/icons/icon-lock-ssl-idle.svg" alt="" width="8.66667" height="11.375">
+          You will be securely redirected to complete your payment.
+        </p>
+
+        <p id="ewallet_alert" class="form-alert form-alert--error" role="alert" hidden></p>
+
+        <button type="submit" form="payment_form" id="btn_submit_ewallet" class="btn btn--block checkout-continue" disabled>
+          <span data-label>Continue to Payment →</span>
+        </button>
+        <button type="button" class="btn-text checkout-back" data-ewallet-back>← Back to Payment Options</button>
+      </div>
+    </section>
+
+    <!-- Panel 2 — MODAL 3: Application Submitted! (after the gateway redirect) -->
+    <section class="modal__dialog success-card" role="dialog" aria-modal="true" aria-labelledby="payment_success_title" data-payment-panel="success" hidden>
+      <button type="button" class="icon-btn icon-btn--tint success-card__close" data-modal-close aria-label="Close confirmation">
+        <img src="assets/icons/icon-close-small.svg" alt="" width="10.5" height="10.5">
+      </button>
+
+      <div class="success-card__hero">
+        <span class="success-card__icon">
+          <img src="assets/icons/icon-success-check.svg" alt="" width="26.6667" height="26.6667">
+        </span>
+        <h2 id="payment_success_title" class="success-card__title" tabindex="-1">Application Submitted!</h2>
+        <p class="success-card__txn">TXN: <span data-pay="transaction_id">—</span> • Ref: <span data-pay="application_reference">—</span></p>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-box__head">
+          <div>
+            <h3 class="receipt-box__student" data-pay="student_name">—</h3>
+            <p class="receipt-box__grade"><span data-pay="grade_label">—</span> • SY 2026–2027</p>
+          </div>
+          <span class="slot-badge">
+            <img src="assets/icons/icon-check-tiny-green.svg" alt="" width="9.50833" height="7.01458">
+            Pending Verification
+          </span>
+        </div>
+        <div class="receipt-box__amount-row">
+          <div>
+            <p class="receipt-box__label">Amount Submitted</p>
+            <p class="receipt-box__amount"><span data-pay="amount_paid_plain">0.00</span> <span class="receipt-box__currency">PHP</span></p>
+          </div>
+          <span class="channel-chip">
+            <img src="assets/icons/icon-wallet.svg" alt="" width="14.25" height="13.5">
+            <span data-pay="channel_label">GCash</span>
+          </span>
+        </div>
+        <div class="receipt-box__foot">
+          <p><strong>Remaining Balance: <span data-pay="remaining_balance_compact">₱0.00</span></strong> <span data-pay="balance_status">(Pending Finance Clearance)</span></p>
+          <p>Timestamp: <span data-pay="timestamp">—</span></p>
+        </div>
+      </div>
+
+      <div class="credentials-box">
+        <div>
+          <h3 class="credentials-box__title"><span aria-hidden="true">🔑</span> Your Parent Portal Login Credentials</h3>
+          <p class="credentials-box__text">Use these details to access your student's dashboard, track enrollment verification, and view class schedules.</p>
+        </div>
+        <div class="credential">
+          <p class="credential__label" id="portal_username_label">Portal Username / Email</p>
+          <div class="credential__field">
+            <code id="portal_username" class="credential__value" data-pay="portal_username">—</code>
+            <button type="button" class="copy-btn" data-copy-target="portal_username" aria-describedby="portal_username_label">📋 Copy</button>
+          </div>
+        </div>
+        <div class="credential">
+          <p class="credential__label" id="portal_password_label">Temporary Password</p>
+          <div class="credential__field">
+            <code id="portal_password" class="credential__value credential__value--spaced" data-pay="portal_password">—</code>
+            <button type="button" class="copy-btn" data-copy-target="portal_password" aria-describedby="portal_password_label">📋 Copy</button>
+          </div>
+        </div>
+        <p class="credentials-box__warning"><span aria-hidden="true">⚠️</span> For security, you will be prompted to set a new password upon your first login.</p>
+      </div>
+
+      <div class="next-steps">
+        <h3 class="next-steps__title">
+          <img src="assets/icons/icon-help-circle.svg" alt="" width="15" height="15">
+          What Happens Next?
+        </h3>
+        <ul class="next-steps__list">
+          <li><img src="assets/icons/icon-list-check.svg" alt="" width="15" height="17"><span>An acknowledgment receipt was sent to <strong data-pay="guardian_email">—</strong>.</span></li>
+          <li><img src="assets/icons/icon-list-check.svg" alt="" width="15" height="17"><span>Admissions office will verify documents within <strong>1–2 business days</strong>.</span></li>
+          <li><img src="assets/icons/icon-list-check.svg" alt="" width="15" height="17"><span>Track application progress anytime from your <strong class="text-gold">Parent Portal Dashboard</strong>.</span></li>
+        </ul>
+      </div>
+
+      <div class="success-card__footer">
+        <button type="button" id="btn_go_dashboard" class="btn btn--maroon btn--block">
+          Go to Parent Portal Dashboard
+          <img src="assets/icons/icon-arrow-right-white.svg" alt="" width="12" height="12">
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ SCREEN 2: Simulated branded payment gateway (GCash / Maya / Visa) ============
+       Filled by PaymentView.openGateway(); theme colour comes from data-theme. -->
+  <div id="gateway_overlay" class="gateway" data-theme="gcash" role="dialog" aria-modal="true" aria-labelledby="gateway_brand" hidden>
+    <div class="gateway__banner">
+      <p class="gateway__brand" id="gateway_brand" data-gw="brand">GCash</p>
+      <p class="gateway__headline" data-gw="headline"></p>
+      <p class="gateway__sub" data-gw="sub"></p>
+    </div>
+
+    <div class="gateway__card">
+      <!-- View A: pay -->
+      <section data-gw-view="pay">
+        <div class="gateway__qr" data-gw-only="gcash maya">
+          <img src="assets/icons/qr-cashier-slip.svg" alt="Payment QR code" width="168" height="168" data-gw="qr_alt">
+        </div>
+        <p class="gateway__expiry" data-gw-only="maya">QR expires in <strong data-gw="countdown">15:00</strong></p>
+
+        <div class="gateway__fields" data-gw-only="card">
+          <div class="gw-field">
+            <label class="gw-field__label" for="gw_cardholder">Cardholder Name</label>
+            <input class="gw-field__input" id="gw_cardholder" type="text" autocomplete="cc-name">
+          </div>
+          <div class="gw-field">
+            <label class="gw-field__label" for="gw_cardnumber">Card Number</label>
+            <div class="gw-field__with-badge">
+              <input class="gw-field__input" id="gw_cardnumber" type="text" value="4532 •••• •••• 8812" inputmode="numeric" autocomplete="cc-number" maxlength="19">
+              <span class="visa-badge" aria-hidden="true">VISA</span>
+            </div>
+          </div>
+          <div class="gw-field-row">
+            <div class="gw-field">
+              <label class="gw-field__label" for="gw_expiry">Expiry Date</label>
+              <input class="gw-field__input" id="gw_expiry" type="text" value="08 / 29" autocomplete="cc-exp" maxlength="7">
+            </div>
+            <div class="gw-field">
+              <label class="gw-field__label" for="gw_cvv">CVV / CVC</label>
+              <input class="gw-field__input" id="gw_cvv" type="text" value="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <dl class="gateway__rows">
+          <div><dt>Merchant</dt><dd>Casa De Soleil Child Development Center</dd></div>
+          <div><dt>Amount</dt><dd class="gateway__amount" data-gw="amount">—</dd></div>
+          <div><dt>Reference No.</dt><dd data-gw="reference">—</dd></div>
+        </dl>
+
+        <p class="gateway__notice" data-gw="notice"></p>
+        <p class="gateway__ssl"><img src="assets/icons/icon-lock-ssl-idle.svg" alt="" width="9" height="12"> 256-BIT SSL</p>
+
+        <p id="gateway_alert" class="form-alert form-alert--error" role="alert" hidden></p>
+        <button type="button" class="gateway__btn" id="btn_gateway_pay" data-gw="pay_label">Pay Now →</button>
+        <button type="button" class="gateway__cancel" id="btn_gateway_cancel">Cancel and go back</button>
+      </section>
+
+      <!-- View B: Payment Successful! -->
+      <section data-gw-view="success" hidden>
+        <span class="gateway__check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </span>
+        <h2 class="gateway__success-title" id="gateway_success_title" tabindex="-1">Payment Successful!</h2>
+        <p class="gateway__success-sub">Your payment has been received and confirmed.</p>
+        <dl class="gateway__rows gateway__rows--receipt" id="gateway_receipt_rows"></dl>
+        <p class="gateway__redirect">Redirecting you back to Casa De Soleil Portal automatically…</p>
+        <button type="button" class="gateway__link" id="btn_gateway_return">Return to Merchant Now →</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ Screen 2F ONSITE: Application Submitted – Pending Cashier Payment ============ -->
+  <main id="cashier_slip_view" class="slip-view" hidden>
+    <div class="slip-view__inner">
+      <nav class="slip-view__nav" aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li>
+            <a href="index.html" class="breadcrumb__link">
+              <img src="assets/icons/icon-breadcrumb-back.svg" alt="" width="10.6667" height="10.6667">
+              Admissions Portal
+            </a>
+          </li>
+          <li class="breadcrumb__sep" aria-hidden="true">/</li>
+          <li aria-current="page" class="breadcrumb__current">Order Slip</li>
+        </ol>
+        <span class="hold-pill"><span class="hold-pill__dot" aria-hidden="true"></span>Active Hold</span>
+      </nav>
+
+      <header class="slip-view__title-card">
+        <h1 id="cashier_slip_title" class="slip-view__title" tabindex="-1">Application Submitted – Pending Cashier Payment</h1>
+        <p class="slip-view__subtitle">Present this official digital slip or printed voucher at the Finance Office to complete enrollment.</p>
+      </header>
+
+      <article class="order-slip" aria-labelledby="order_slip_heading">
+        <header class="order-slip__bar">
+          <h2 id="order_slip_heading" class="order-slip__bar-title">
+            <img src="assets/icons/icon-slip-receipt.svg" alt="" width="15" height="16.6667">
+            Official Cashier Order Slip
+          </h2>
+          <span class="order-slip__bar-ref">Ref: <span data-pay="reference_number">—</span></span>
+        </header>
+
+        <div class="order-slip__body">
+          <div class="order-slip__qr-panel">
+            <div class="order-slip__qr">
+              <!-- BACKEND HOOK: replace with a server-generated QR of the reference number -->
+              <img src="assets/icons/qr-cashier-slip.svg" alt="Cashier QR code for this order slip" width="176" height="176">
+            </div>
+            <div class="order-slip__code">
+              <span id="slip_reference" class="order-slip__code-text" data-pay="reference_number">—</span>
+              <button type="button" class="copy-btn copy-btn--tint" data-copy-target="slip_reference" aria-label="Copy reference number">
+                <img src="assets/icons/icon-copy.svg" alt="" width="10.625" height="12.5">
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+            <p class="order-slip__hint">Scan at Cashier Terminal for Instant Ledger Pull</p>
+          </div>
+
+          <div class="order-slip__people">
+            <div class="info-tile">
+              <p class="info-tile__label">Student Candidate</p>
+              <p class="info-tile__value" data-pay="student_name">—</p>
+              <span class="info-tile__chip">Grade: <span data-pay="grade_label">—</span></span>
+              <span class="info-tile__chip"><span data-pay="fee_level_label">—</span> • <span data-pay="plan_label">—</span> Plan</span>
+            </div>
+            <div class="info-tile">
+              <p class="info-tile__label">Registered Guardian</p>
+              <p class="info-tile__value" data-pay="guardian_name">—</p>
+              <p class="info-tile__sub" data-pay="guardian_contact">—</p>
+            </div>
+          </div>
+
+          <!-- Fee assessment: tuition + Misc./Other Fees = total (S.Y. 2026–2027 Marilao Campus) -->
+          <div class="order-slip__people">
+            <div class="info-tile">
+              <p class="info-tile__label">Tuition Fee</p>
+              <p class="info-tile__value" data-pay="tuition_fee">—</p>
+            </div>
+            <div class="info-tile">
+              <p class="info-tile__label">Misc. / Other Fees</p>
+              <p class="info-tile__value" data-pay="misc_fees">—</p>
+            </div>
+            <div class="info-tile">
+              <p class="info-tile__label">Total Fee</p>
+              <p class="info-tile__value" data-pay="total_fee">—</p>
+            </div>
+            <div class="info-tile">
+              <p class="info-tile__label">Remaining Balance</p>
+              <p class="info-tile__value" data-pay="remaining_balance">—</p>
+              <p class="info-tile__sub" data-pay="balance_breakdown">—</p>
+            </div>
+          </div>
+
+          <div class="info-tile info-tile--amount">
+            <div>
+              <p class="info-tile__label info-tile__label--strong">Minimum Amount Due Upon Enrollment</p>
+              <p class="order-slip__amount" data-pay="amount_due">—</p>
+            </div>
+            <div class="order-slip__tender">
+              <span class="nonrefund-tag">Non-Refundable</span>
+              <p>Accepted via: <strong>Cash</strong> or <strong>Manager's Cheque</strong></p>
+            </div>
+          </div>
+
+          <div class="info-tile">
+            <p class="info-tile__label">Installment Due-Date Reminder</p>
+            <p class="info-tile__value" data-pay="schedule_note">—</p>
+          </div>
+        </div>
+      </article>
+
+      <section class="slip-guide" aria-label="Payment instructions">
+        <div class="slip-guide__col">
+          <h3 class="slip-guide__title">
+            <img src="assets/icons/icon-pin-maroon.svg" alt="" width="12" height="15">
+            Where to Pay
+          </h3>
+          <p class="slip-guide__place">Room 102, Admin Building, Main Campus</p>
+          <p class="slip-guide__hours">Mon–Fri, 8:00 AM – 4:00 PM (No Noon Break)</p>
+          <p class="slip-guide__phone">
+            <img src="assets/icons/icon-phone.svg" alt="" width="12" height="12">
+            Treasury Helpline: (02) 8812-4091
+          </p>
+        </div>
+        <div class="slip-guide__col">
+          <h3 class="slip-guide__title">
+            <img src="assets/icons/icon-checklist.svg" alt="" width="15" height="11.3062">
+            What to Bring
+          </h3>
+          <ul class="slip-guide__list">
+            <li>
+              <img src="assets/icons/icon-id-card.svg" alt="" width="13.3333" height="15.3333">
+              <span><strong>Valid Photo ID</strong> (Government or Company ID of registered guardian)</span>
+            </li>
+            <li>
+              <img src="assets/icons/icon-qr-small.svg" alt="" width="12" height="14">
+              <span><strong>This Order Slip</strong> (Digital on smartphone or printed copy)</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="slip-view__actions">
+        <button type="button" id="btn_open_clearance" class="btn btn--outline">
+          <img src="assets/icons/icon-printer.svg" alt="" width="16.6667" height="15">
+          Print / Download Order Slip (PDF)
+        </button>
+        <a href="index.html" class="btn btn--maroon btn--lg">
+          Return to Main Page
+          <img src="assets/icons/icon-arrow-right-white-lg.svg" alt="" width="13.3333" height="13.3333">
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Screen 2F receipts: Printable Clearance Order Slip (document preview) ============ -->
+  <div id="clearance_slip" class="doc-preview" role="dialog" aria-modal="true" aria-labelledby="clearance_file_name" hidden>
+    <header class="doc-toolbar">
+      <div class="doc-toolbar__inner">
+        <div class="doc-toolbar__left">
+          <button type="button" class="doc-toolbar__back" data-clearance-close>
+            <img src="assets/icons/icon-arrow-back-slate.svg" alt="" width="12" height="12">
+            Back to Application
+          </button>
+          <span class="doc-toolbar__divider" aria-hidden="true"></span>
+          <div class="doc-toolbar__file">
+            <img src="assets/icons/icon-file-pdf.svg" alt="" width="13.3333" height="16.6667">
+            <span id="clearance_file_name" class="doc-toolbar__file-name" data-pay="file_name">Cashier_Order_Slip.pdf</span>
+            <span class="verified-chip">
+              <img src="assets/icons/icon-verified.svg" alt="" width="11.9167" height="11.375">
+              Official Verified
+            </span>
+          </div>
+        </div>
+
+        <div class="zoom-ctrl" role="group" aria-label="Zoom">
+          <button type="button" class="zoom-ctrl__btn" data-zoom-step="-0.1" aria-label="Zoom out">
+            <img src="assets/icons/icon-zoom-out.svg" alt="" width="13.5" height="13.5">
+          </button>
+          <span id="clearance_zoom_level" class="zoom-ctrl__level" aria-live="polite">100%</span>
+          <button type="button" class="zoom-ctrl__btn" data-zoom-step="0.1" aria-label="Zoom in">
+            <img src="assets/icons/icon-zoom-in.svg" alt="" width="13.5" height="13.5">
+          </button>
+        </div>
+
+        <div class="doc-toolbar__actions">
+          <button type="button" class="tool-btn" data-print-slip>
+            <img src="assets/icons/icon-print-slate.svg" alt="" width="15" height="13.5">
+            Print Document <kbd class="tool-btn__kbd">[Ctrl+P]</kbd>
+          </button>
+          <button type="button" class="tool-btn tool-btn--amber" data-print-slip>
+            <img src="assets/icons/icon-download-white.svg" alt="" width="12" height="12">
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="doc-preview__canvas">
+      <!-- White A4 sheet — the ONLY thing that prints (see @media print) -->
+      <article id="clearance_sheet" class="slip-sheet">
+        <div class="slip-sheet__main">
+          <!-- 1. Official school header -->
+          <header class="sheet-header">
+            <div class="sheet-header__brand">
+              <img class="sheet-header__logo" src="assets/casa-de-soleil-logo.png" alt="Casa De Soleil Crest" width="52" height="52">
+              <div>
+                <p class="sheet-header__school">Casa De Soleil Child Development Center</p>
+                <p class="sheet-header__office">Treasury &amp; Finance Office • Enrollment Order Slip</p>
+                <p class="sheet-header__address">Blk 14 Lot 18 to 21, Estrella Homes, Sta. Rosa 2, Marilao, Bulacan</p>
+                <p class="sheet-header__address">Tel: 0926 330 4823 • <strong>DepEd School ID: 410312</strong></p>
+              </div>
+            </div>
+            <div class="sheet-header__meta">
+              <span class="sheet-header__ref">REF: <span data-pay="reference_number">—</span></span>
+              <p class="sheet-header__date">Date Issued: <strong data-pay="date_issued">—</strong></p>
+            </div>
+          </header>
+          <hr class="sheet-rule">
+
+          <!-- 2. QR + barcode verification card (drawn with CSS, prints crisply) -->
+          <section class="sheet-verify" aria-label="Scannable reference">
+            <div class="sheet-verify__codes">
+              <div class="mini-qr" aria-hidden="true">
+                <div class="mini-qr__row">
+                  <span class="mini-qr__finder"></span>
+                  <span class="mini-qr__finder"></span>
+                </div>
+                <div class="mini-qr__mid"><span style="width:8px;height:6px"></span><span style="width:12px;height:4px"></span><span style="width:6px;height:8px"></span></div>
+                <div class="mini-qr__row mini-qr__row--end">
+                  <span class="mini-qr__finder"></span>
+                  <span class="mini-qr__dots"><span></span><span></span></span>
+                </div>
+              </div>
+              <div class="sheet-barcode">
+                <div class="sheet-barcode__bars" aria-hidden="true">
+                  <!-- bar (b) / gap (g) widths in px, copied from the Figma barcode -->
+                  <span class="b" style="width:4px"></span><span class="g" style="width:2px"></span><span class="b" style="width:6px"></span><span class="g" style="width:4px"></span><span class="b" style="width:2px"></span><span class="b" style="width:8px"></span><span class="g" style="width:2px"></span><span class="b" style="width:4px"></span><span class="g" style="width:4px"></span><span class="b" style="width:8px"></span><span class="g" style="width:2px"></span><span class="b" style="width:6px"></span><span class="b" style="width:8px"></span><span class="g" style="width:2px"></span><span class="b" style="width:4px"></span><span class="b" style="width:6px"></span><span class="g" style="width:2px"></span><span class="b" style="width:10px"></span><span class="g" style="width:4px"></span><span class="b" style="width:4px"></span><span class="g" style="width:2px"></span><span class="b" style="width:8px"></span>
+                </div>
+                <p class="sheet-barcode__id" data-pay="reference_number">—</p>
+              </div>
+            </div>
+            <p class="sheet-verify__hint">
+              <img src="assets/icons/icon-scan.svg" alt="" width="12.5" height="12.5">
+              Present this barcode or printed voucher at the Cashier Desk for instant scanner retrieval.
+            </p>
+          </section>
+
+          <!-- 3. Enrollee & billing summary -->
+          <section class="sheet-section">
+            <h2 class="sheet-section__title">
+              <img src="assets/icons/icon-id-badge.svg" alt="" width="12" height="13.3333">
+              Enrollee &amp; Billing Summary
+            </h2>
+            <div class="sheet-parties">
+              <div class="sheet-parties__col">
+                <h3 class="sheet-parties__head">
+                  <img src="assets/icons/icon-grad-cap.svg" alt="" width="12.8333" height="10.5">
+                  Student Particulars
+                </h3>
+                <dl class="sheet-dl">
+                  <dt>Student Name</dt>
+                  <dd><strong class="sheet-dl__big" data-pay="student_name">—</strong> <span class="sheet-dl__sub" data-pay="grade_paren"></span></dd>
+                  <dt>Learner Reference No. (LRN)</dt>
+                  <dd data-pay="lrn">—</dd>
+                </dl>
+              </div>
+              <div class="sheet-parties__col">
+                <h3 class="sheet-parties__head">
+                  <img src="assets/icons/icon-user-small.svg" alt="" width="9.33333" height="9.33333">
+                  Guardian Particulars
+                </h3>
+                <dl class="sheet-dl">
+                  <dt>Parent / Guardian</dt>
+                  <dd><strong class="sheet-dl__big" data-pay="guardian_name">—</strong></dd>
+                  <dt>Contact Number</dt>
+                  <dd data-pay="guardian_contact">—</dd>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Fee assessment & tender requirements -->
+          <section class="sheet-section">
+            <h2 class="sheet-section__title">
+              <img src="assets/icons/icon-cash.svg" alt="" width="14.6667" height="10.6667">
+              Fee Assessment &amp; Tender Requirements
+            </h2>
+            <div class="sheet-fees">
+              <div class="sheet-fee">
+                <p class="sheet-fee__label">Tuition Fee</p>
+                <p class="sheet-fee__amount" data-pay="tuition_fee">—</p>
+                <p class="sheet-fee__note"><span data-pay="fee_level_label">—</span> • SY 2026–2027</p>
+              </div>
+              <div class="sheet-fee">
+                <p class="sheet-fee__label">Misc. / Other Fees</p>
+                <p class="sheet-fee__amount" data-pay="misc_fees">—</p>
+                <p class="sheet-fee__note">Marilao Campus</p>
+              </div>
+              <div class="sheet-fee">
+                <p class="sheet-fee__label">Total Fee</p>
+                <p class="sheet-fee__amount" data-pay="total_fee">—</p>
+                <p class="sheet-fee__note"><span data-pay="plan_label">—</span> Plan</p>
+              </div>
+            </div>
+            <div class="sheet-fees">
+              <div class="sheet-fee sheet-fee--focus">
+                <p class="sheet-fee__label">
+                  <img src="assets/icons/icon-exclaim.svg" alt="" width="2.33333" height="10.5">
+                  Minimum Amount Due
+                </p>
+                <p class="sheet-fee__amount" data-pay="amount_due">—</p>
+                <p class="sheet-fee__note">Due Upon Enrollment &amp; Seat Reservation</p>
+              </div>
+              <div class="sheet-fee">
+                <p class="sheet-fee__label">Remaining Balance</p>
+                <p class="sheet-fee__amount" data-pay="remaining_balance">—</p>
+                <p class="sheet-fee__note" data-pay="balance_breakdown">—</p>
+              </div>
+              <div class="sheet-fee">
+                <p class="sheet-fee__label">Due-Date Reminder</p>
+                <p class="sheet-fee__note" data-pay="schedule_note">—</p>
+              </div>
+            </div>
+            <p class="sheet-policy">
+              <img src="assets/icons/icon-check-circle-slate.svg" alt="" width="11.6667" height="11.6667">
+              <span>Accepted payment modes: <strong>Cash or Manager's Cheque</strong> (payable to: <em>Casa De Soleil Child Development Center, Inc.</em>).</span>
+            </p>
+          </section>
+
+          <!-- 5. Cashier location & deadline -->
+          <section class="sheet-logistics">
+            <div class="sheet-logistics__item">
+              <span class="sheet-logistics__emoji" aria-hidden="true">📍</span>
+              <div>
+                <p class="sheet-logistics__title">Cashier Location:</p>
+                <p class="sheet-logistics__text">Room 102, Admin Building, Casa De Soleil Campus</p>
+                <p class="sheet-logistics__muted">Mon–Fri, 8:00 AM – 4:00 PM (Cut-off strictly 3:30 PM)</p>
+              </div>
+            </div>
+            <div class="sheet-logistics__item">
+              <span class="sheet-logistics__emoji" aria-hidden="true">⏳</span>
+              <div>
+                <p class="sheet-logistics__title">Payment Deadline:</p>
+                <p class="sheet-logistics__deadline"><span data-pay="payment_deadline">—</span> (3-Day Grace Period)</p>
+                <p class="sheet-logistics__muted">Unsettled slots are automatically opened to waitlisted applicants.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 6. Tear-off cashier stamp voucher -->
+        <footer class="sheet-voucher">
+          <div class="sheet-voucher__cut" aria-hidden="true">
+            <span>✂️</span><span class="sheet-voucher__dash"></span>
+            <span class="sheet-voucher__cut-label">Finance Office Cutout / Cashier Verification Copy</span>
+            <span class="sheet-voucher__dash"></span><span>✂️</span>
+          </div>
+          <div class="sheet-voucher__card">
+            <div class="sheet-voucher__head">
+              <p class="sheet-voucher__copy">
+                <img src="assets/icons/icon-bank.svg" alt="" width="12.5" height="12.5">
+                Casa De Soleil Treasury Copy
+              </p>
+              <p class="sheet-voucher__meta">
+                <span>Ref: <span data-pay="reference_number">—</span></span>
+                <span class="sheet-voucher__vr" aria-hidden="true"></span>
+                <strong>Amount Due: <span data-pay="amount_due_compact">—</span></strong>
+              </p>
+            </div>
+            <div class="sheet-voucher__body">
+              <div class="sheet-voucher__lines">
+                <p><span>O.R. Number:</span><span class="fill-line"></span></p>
+                <p><span>Date Paid:</span><span class="fill-line"></span></p>
+                <p><span>Cashier Signature:</span><span class="fill-line"></span></p>
+              </div>
+              <div class="sheet-voucher__stamp">
+                <img src="assets/icons/icon-stamp-check.svg" alt="" width="18.3333" height="17.5">
+                <p class="sheet-voucher__stamp-title">Treasury Stamp</p>
+                <p class="sheet-voucher__stamp-sub">Date &amp; Machine Validate</p>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-footer">
+            <p>Official Document • DepEd School ID: 410312 • SY 2026–2027 Admissions</p>
+            <p>Page 1 of 1</p>
+          </div>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <!-- ES6 module entry point; it imports the Singleton, Builder, Observers and Strategies -->
+  <script src="js/psgcData.js"></script>
+  <script type="module" src="js/enrollmentWizard.js"></script>
+</body>
+</html>

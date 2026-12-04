@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-required-role="parent">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Schedule | Casa De Soleil Portal</title>
+
+  <!-- ROUTE GUARD: runs before the page renders (no parent session → index.html) -->
+  <script src="js/routeGuard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-page" data-portal="parent" data-page="schedule">
+
+  <!-- Top bar, sidebar and footer are drawn by js/portalShell.js -->
+  <header class="portal-topbar" data-shell="topbar"></header>
+
+  <div class="portal-shell">
+    <aside class="sidebar" data-shell="sidebar" aria-label="Parent portal navigation"></aside>
+
+    <div class="portal-main">
+      <main class="portal-content" id="main_content">
+        <section class="dash-card" aria-labelledby="page_title">
+
+          <div class="dash-header">
+            <div>
+              <p class="dash-eyebrow"><span class="dot" aria-hidden="true"></span>Academic Year 2026–2027</p>
+              <h1 class="dash-title" id="page_title">Class Schedule</h1>
+              <p class="dash-subtitle">Weekly timetable and enrolled learning areas for <strong data-field="student_name">your child</strong>.</p>
+            </div>
+            <button type="button" class="btn btn--wizard btn--soft btn--compact" id="print_schedule">Print Schedule</button>
+          </div>
+
+          <!-- Shown until the Registrar verifies the account (ScheduleNoticeObserver) -->
+          <div class="status-alert status-alert--pending" data-observer="schedule_notice" role="status" hidden>
+            <span class="status-alert__icon" aria-hidden="true">◷</span>
+            <div class="status-alert__body">
+              <p class="status-alert__title">Provisional schedule</p>
+              <p class="status-alert__text">This timetable becomes final once the Registrar verifies your documents. Room and adviser may still change.</p>
+            </div>
+            <a class="status-alert__action" href="status.html">View Status</a>
+          </div>
+
+          <!-- Class assignment -->
+          <dl class="pay-strip">
+            <div class="pay-strip__item"><dt>Class / Cohort</dt><dd data-field="cohort">—</dd></div>
+            <div class="pay-strip__item"><dt>Class Adviser</dt><dd>Teacher Anne Reyes</dd></div>
+            <div class="pay-strip__item"><dt>Room</dt><dd data-field="classroom">—</dd></div>
+            <div class="pay-strip__item"><dt>Class Hours</dt><dd>Mon–Fri • 8:00–11:30 AM</dd></div>
+          </dl>
+
+          <!-- Weekly timetable — rows drawn by ScheduleView -->
+          <section class="page-section" aria-labelledby="timetable_heading">
+            <h2 class="section-heading" id="timetable_heading"><span class="dot dot--lg" aria-hidden="true"></span>Weekly Timetable</h2>
+            <div class="table-wrap">
+              <table class="data-table schedule-table">
+                <caption class="sr-only">Weekly class timetable, Monday to Friday</caption>
+                <thead>
+                  <tr><th scope="col">Time</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr>
+                </thead>
+                <tbody data-render="timetable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Enrolled learning areas (DepEd Kindergarten / ECCD domains) -->
+          <section class="page-section" aria-labelledby="subjects_heading">
+            <h2 class="section-heading" id="subjects_heading"><span class="dot dot--lg" aria-hidden="true"></span>Enrolled Learning Areas</h2>
+            <div class="metric-grid" data-render="subjects"></div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="portal-footer" data-shell="footer"></footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/portalShell.js"></script>
+  <script type="module" src="js/schedulePage.js"></script>
+</body>
+</html>
